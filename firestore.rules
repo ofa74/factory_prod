@@ -1,0 +1,70 @@
+rules_version = '2';
+
+// قواعد الصلاحيات على قاعدة البيانات. بتتطبق على السيرفر، فمحدش يقدر يتخطاها من المتصفح.
+// الصلاحيات: admin مدير | approver رئيس قسم (اعتماد) | inspector مهندس فحص | viewer اطلاع فقط
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function email() { return request.auth.token.email.lower(); }
+    function userPath() { return /databases/$(database)/documents/users/$(email()); }
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(userPath())
+        && get(userPath()).data.active == true;
+    }
+    function role() { return get(userPath()).data.role; }
+    function writer() { return signedIn() && role() in ['admin', 'approver', 'inspector']; }
+    function approver() { return signedIn() && role() in ['admin', 'approver']; }
+    function admin() { return signedIn() && role() == 'admin'; }
+
+    // النموذج معتمد لو فيه قرار اعتماد على آخر إرسال
+    function approved(id, rec) {
+      let p = /databases/$(database)/documents/approvals/$(id);
+      return exists(p)
+        && get(p).data.status == 'معتمد'
+        && get(p).data.forSubmit == rec.get('submittedAt', null);
+    }
+
+    match /records/{id} {
+      allow read: if signedIn();
+      allow create: if writer();
+      // النموذج المعتمد مقفول إلا لرئيس القسم
+      allow update: if approver() || (writer() && !approved(id, resource.data));
+      allow delete: if false; // الحذف ناعم (deleted: true)
+    }
+
+    match /ncs/{id} {
+      allow read: if signedIn();
+      allow create, update: if writer();
+      allow delete: if false;
+    }
+
+    match /approvals/{id} {
+      allow read: if signedIn();
+      // الاعتماد لرئيس القسم بس، وباسمه هو
+      allow create, update: if approver() && request.resource.data.by == email();
+      allow delete: if false;
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if approver();
+    }
+
+    match /users/{e} {
+      allow read: if signedIn() || (request.auth != null && e == email());
+      allow write: if admin()
+        && e == e.lower()
+        && request.resource.data.role in ['admin', 'approver', 'inspector', 'viewer']
+        // المدير مايقدرش يشيل صلاحيته من نفسه
+        && (e != email() || (request.resource.data.role == 'admin' && request.resource.data.active == true));
+    }
+
+    // سجلات بيكتبها السيرفر بس
+    match /audit/{id} { allow read: if admin(); allow write: if false; }
+    match /ai_usage/{id} { allow read: if admin(); allow write: if false; }
+    match /ai_daily/{id} { allow read, write: if false; }
+  }
+}

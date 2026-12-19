@@ -1,0 +1,7 @@
+node_modules/
+functions/lib/
+public/platform.js
+*.log
+.firebase/
+functions/.env.local
+functions/.secret.local

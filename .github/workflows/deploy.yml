@@ -1,0 +1,71 @@
+# نشر البرنامج على Firebase تلقائياً مع كل تعديل على فرع main
+# المطلوب مرة واحدة في GitHub (Settings > Secrets and variables > Actions):
+#   Secrets:   FIREBASE_SERVICE_ACCOUNT  (ملف JSON بتاع حساب الخدمة)
+#              ANTHROPIC_API_KEY         (اختياري: مفتاح Claude، بيتحفظ مرة واحدة في Secret Manager)
+#   Variables: FIREBASE_PROJECT_ID       (رقم مشروع Firebase)
+#              ADMIN_EMAILS              (إيميل أول مدير للبرنامج)
+#              AI_MODEL                  (اختياري: يغيّر الموديل من غير تعديل الكود)
+name: Deploy to Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: |
+          npm ci
+          npm --prefix functions ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Server settings
+        run: |
+          echo "ADMIN_EMAILS=${{ vars.ADMIN_EMAILS }}" >> functions/.env
+          if [ -n "${{ vars.AI_MODEL }}" ]; then
+            sed -i '/^AI_MODEL=/d' functions/.env
+            echo "AI_MODEL=${{ vars.AI_MODEL }}" >> functions/.env
+          fi
+
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT secret is missing"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: AI key (first time only)
+        env:
+          AK: ${{ secrets.ANTHROPIC_API_KEY }}
+          P: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          if npx firebase functions:secrets:get ANTHROPIC_API_KEY --project "$P" >/dev/null 2>&1; then
+            echo "ANTHROPIC_API_KEY already set"
+          else
+            printf '%s' "${AK:-none}" | npx firebase functions:secrets:set ANTHROPIC_API_KEY --data-file=- --project "$P" --non-interactive --force
+          fi
+
+      - name: Deploy
+        run: npx firebase deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
+
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

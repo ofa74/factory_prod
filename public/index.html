@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أرشيف نماذج الجودة – خط الإنتاج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical and exact, a QA office register, quick to use on a phone at the line.
+   IDEA: a cold-store document binder: cobalt freezer-tag strip, white filing cards, an NCR ledger and a statistics sheet as tabs.
+   PICTURE: the live archive / register / charts themselves fill the first screen of each tab.
+   COLOUR+TYPE: cobalt dominant, white, ink; green/red/amber only for conformity and follow-up status. IBM Plex Sans Arabic.
+   LAYOUT: full-width strip with counts and tabs, toolbar, content, dialogs for add/view, floating AI button. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--card:light-dark(#fff,#111829);--zone:light-dark(#eef2ff,#141f3d);--ink:light-dark(#0d1526,#e8eefc);--mut:light-dark(#566079,#9aa6bf);--line:light-dark(#d9e0ee,#26314d);--co:light-dark(#1240e0,#3b6cff);--ok:light-dark(#0c7a45,#3fcf8a);--nc:light-dark(#c81e3a,#ff6b81);--rv:light-dark(#9a5b00,#f2b84b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.mut{color:var(--mut)}.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#1240e0;color:#fff;display:grid;grid-template-columns:1fr auto;grid-template-areas:"b a" "k k";gap:14px 28px;align-items:center;padding-bottom:14px}
+.brand{grid-area:b}.kpis{grid-area:k}.acts{grid-area:a}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{background:#fff;border-radius:12px;padding:4px 8px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.logo img{height:64px;width:auto;display:block}
+.brand h1{margin:0;font-size:clamp(24px,3.2vw,34px);line-height:1.1;font-weight:700}
+.brand p{margin:2px 0 0;opacity:.85;font-size:14px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.kpi{background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22);border-radius:10px;padding:6px 12px;color:#fff;text-align:start}
+.kpi b{display:block;font-size:22px;line-height:1.2}.kpi span{font-size:13px;opacity:.85}
+.kpi.nc b{color:#ffc2cb}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.role{font-size:13px;background:rgb(255 255 255/.15);border-radius:99px;padding:4px 12px}.role:empty{display:none}
+.pri{background:#fff;color:#1240e0;border:0;border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px}
+.ghost{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.45);border-radius:10px;padding:10px 14px;min-height:44px}
+.tabs{display:flex;gap:4px;padding:0 max(4vw,14px);background:#1240e0;overflow-x:auto}
+.tabs a{color:#fff;opacity:.85;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:46px;display:flex;align-items:center;gap:8px;flex:none}
+.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
+.bd{background:#ff4d6a;color:#fff;border-radius:99px;padding:0 8px;font-size:12px;line-height:20px}
+.bd:empty{display:none}
+@media(max-width:700px){.top{grid-template-columns:1fr;grid-template-areas:"b" "k" "a"}}
+</style>
+<header class="top band">
+  <div class="brand">
+    <span class="logo"><img src="logo.png" alt="Ismailia Frozen Foods"></span>
+    <div><h1>أرشيف نماذج الجودة</h1><p>خطوط الإنتاج · إسماعيلية فروزن فودز</p></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="acts"><span class="role" id="role"></span><button id="bNew" class="pri">+ تسجيل نموذج</button><button id="bSet" class="ghost">القوائم والإعدادات</button></div>
+</header>
+<nav class="tabs" aria-label="أقسام البرنامج">
+  <a href="#archive" id="t_archive">أرشيف النماذج</a>
+  <a href="#nc" id="t_nc">سجل عدم المطابقة <span class="bd" id="bdNc"></span></a>
+  <a href="#analysis" id="t_analysis">التحليل الإحصائي</a>
+</nav>
+
+<style>
+.tools{border-bottom:1px solid var(--line);background:var(--bg);display:grid;gap:10px}
+@media(min-width:900px){.tools{position:sticky;top:0;z-index:5}}
+.srch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.srch:focus-within{border-color:var(--co)}
+.srch input{border:0;background:none;flex:1;padding:11px 0;font-size:16px;outline:none}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fl select,.fl input[type=date]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);min-height:42px;font-size:15px;max-width:100%}
+.fl label{display:flex;gap:6px;align-items:center;font-size:14px}
+.sb{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;min-height:42px;font-size:14px}
+.cnt{margin:0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--zone);border-radius:99px;padding:2px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.rc{display:grid;gap:3px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 0 12px;overflow:hidden;position:relative;transition:transform .15s,box-shadow .15s}
+.rc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgb(10 30 90/.12)}
+.rc>*:not(.th){padding-inline:12px}
+.th{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--zone);display:grid;place-items:center;color:var(--mut);font-weight:700;margin-bottom:6px}
+.rc b{font-size:16px;line-height:1.35}
+.meta{font-size:14px;color:var(--mut)}
+.code{font-size:13px;color:var(--co);direction:ltr;text-align:right}
+.st{position:absolute;top:8px;inset-inline-start:8px;border-radius:7px;padding:1px 9px;font-size:13px;font-weight:600;color:#fff;background:#6b7280}
+.s0{background:var(--ok)}.s1{background:var(--nc)}.s2{background:var(--rv)}
+:root .s0,:root .s1,:root .s2{color:light-dark(#fff,#0a0d18)}
+.ncn{position:absolute;top:8px;inset-inline-end:8px;background:var(--card);color:var(--nc);border-radius:7px;padding:0 8px;font-size:12.5px;font-weight:700}
+.state{padding:40px 10px;text-align:center;color:var(--mut)}
+.state b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+#more{display:none;margin:20px auto 0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 22px;min-height:44px}
+.note{background:var(--zone);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:none;align-items:center;gap:10px;flex-wrap:wrap}
+.note button{border:0;background:var(--co);color:#fff;border-radius:8px;padding:6px 12px;min-height:36px}
+</style>
+<div class="view" id="v_archive">
+<section class="tools band" aria-label="البحث والفلترة">
+  <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="ابحث بأي حاجة: منتج، تشغيلة، مفتش، كود، كلمة من نص النموذج…" aria-label="بحث"></div>
+  <div class="fl">
+    <select id="fFT" aria-label="نوع النموذج"></select>
+    <select id="fLn" aria-label="الخط"></select>
+    <select id="fSh" aria-label="الوردية"></select>
+    <select id="fSt" aria-label="الحالة"></select>
+    <select id="fWf" aria-label="مرحلة الاعتماد"></select>
+    <label>من <input type="date" id="fFrom"></label>
+    <label>إلى <input type="date" id="fTo"></label>
+    <label><input type="checkbox" id="fDel"> المحذوفة</label>
+    <button class="sb" id="bClr">مسح الفلاتر</button>
+    <button class="sb" id="bCsv">تصدير Excel (CSV)</button>
+  </div>
+  <p class="cnt mut" id="cnt"></p>
+</section>
+<main class="band">
+  <div class="note" id="note"></div>
+  <div class="state" id="state"><b>جاري تحميل الأرشيف…</b></div>
+  <div class="grid" id="grid"></div>
+  <button id="more">عرض المزيد</button>
+</main>
+</div>
+
+<style>
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:8px;white-space:nowrap}
+.tb td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--zone)}
+.tb .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}.lt{color:var(--nc);font-weight:700}
+.pill{display:inline-block;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-open,.v-حرج{color:var(--nc)}.p-prog,.v-رئيسي{color:var(--rv)}.p-done{color:var(--ok)}.v-بسيط{color:var(--mut)}
+.scroll{overflow-x:auto}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.tb .n{text-align:start}}
+</style>
+<section class="view" id="v_nc">
+  <div class="tools band" aria-label="فلترة سجل عدم المطابقة">
+    <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="nq" type="search" placeholder="ابحث في النقاط: منتج، تشغيلة، بند، مسؤول، إجراء…" aria-label="بحث في عدم المطابقة"></div>
+    <div class="fl">
+      <select id="nSt" aria-label="حالة المتابعة"></select>
+      <select id="nCat" aria-label="التصنيف"></select>
+      <select id="nSev" aria-label="الخطورة"></select>
+      <select id="nLn" aria-label="الخط"></select>
+      <label>من <input type="date" id="nFrom"></label>
+      <label>إلى <input type="date" id="nTo"></label>
+      <label><input type="checkbox" id="nLate"> المتأخرة بس</label>
+      <button class="sb" id="nClr">مسح الفلاتر</button>
+      <button class="sb" id="nCsv">تصدير Excel (CSV)</button>
+    </div>
+    <p class="cnt mut" id="ncnt"></p>
+  </div>
+  <div class="band">
+    <div class="note" id="nNote"></div>
+    <div class="scroll"><table class="tb stack" id="nTb"></table></div>
+    <div class="state" id="nState"></div>
+  </div>
+</section>
+
+<style>
+.anh{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.anh h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:16px}
+.kt{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
+.kt b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
+.kt span{font-size:13px;color:var(--mut)}.kt.bad b{color:var(--nc)}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.pn{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.pn h3{margin:0 0 2px;font-size:17px}.pn .sm{margin:0 0 10px;font-size:13px}
+.w2{grid-column:1/-1}
+.hr{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb{height:14px;background:var(--zone);border-radius:4px;overflow:hidden}
+.hb i{display:block;height:100%;background:var(--co);border-radius:4px}
+.hv{font-variant-numeric:tabular-nums;font-weight:600;min-width:4.6em;text-align:end;white-space:nowrap}.hv small{color:var(--mut);font-weight:400}
+.p80{border-top:2px dashed var(--nc);margin:6px 0;padding-top:4px;font-size:12.5px;color:var(--nc)}
+.cols{display:flex;align-items:stretch;gap:4px;height:230px}
+.cl{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.cw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.cb{width:min(70%,36px);background:var(--co);border-radius:4px 4px 0 0;min-height:2px}
+.cl:hover .cb{filter:brightness(1.25)}
+.cv{font-size:13px;min-height:19px;font-weight:600}
+.cm{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.aitxt{white-space:pre-wrap;font-size:15px;line-height:1.75}
+@media(max-width:520px){.cm{font-size:10px}.hr{grid-template-columns:minmax(0,7em) 1fr auto}}
+</style>
+<section class="view band" id="v_analysis">
+  <div class="anh">
+    <div><h2>تحليل نقاط عدم المطابقة</h2><p class="mut" style="margin:4px 0 0" id="aSub"></p></div>
+    <div class="fl">
+      <label>من <input type="date" id="aFrom"></label>
+      <label>إلى <input type="date" id="aTo"></label>
+      <select id="aLn" aria-label="الخط"></select>
+      <select id="aPr" aria-label="المنتج"></select>
+      <button class="sb" id="aClr">كل الفترة</button>
+      <button class="btn" id="aAi">تحليل وتوصيات بالذكاء الاصطناعي</button>
+    </div>
+  </div>
+  <div class="kp" id="aK"></div>
+  <div class="ag">
+    <article class="pn w2" id="aAiBox" hidden><h3>قراءة الذكاء الاصطناعي للبيانات</h3><div class="aitxt" id="aAiT"></div></article>
+    <article class="pn w2"><h3>عدد نقاط عدم المطابقة شهرياً</h3><p class="sm mut">مرّر على العمود عشان تشوف العدد</p><div class="cols" id="aTr"></div></article>
+    <article class="pn"><h3>باريتو حسب التصنيف</h3><p class="sm mut">الرقم الصغير = النسبة التراكمية. الخط المتقطع عند 80%</p><div id="aPa"></div></article>
+    <article class="pn"><h3>حسب خط الإنتاج</h3><p class="sm mut">عدد النقاط</p><div id="aLnC"></div></article>
+    <article class="pn"><h3>أكثر المنتجات</h3><p class="sm mut">أعلى 10 منتجات في عدد النقاط</p><div id="aPrC"></div></article>
+    <article class="pn"><h3>حسب الوردية</h3><p class="sm mut">عدد النقاط</p><div id="aShC"></div></article>
+    <article class="pn"><h3>حسب الخطورة</h3><p class="sm mut">عدد النقاط</p><div id="aSvC"></div></article>
+    <article class="pn"><h3>عمر النقاط المفتوحة</h3><p class="sm mut">أيام من تاريخ النموذج لحد النهارده</p><div id="aAg"></div></article>
+  </div>
+</section>
+
+<style>
+dialog{border:0;padding:0;border-radius:16px;width:min(880px,96vw);max-height:92dvh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
+dialog::backdrop{background:rgb(5 10 25/.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.dh h2{margin:0;font-size:20px}
+.x{border:0;background:var(--zone);border-radius:9px;width:44px;height:44px;font-size:22px;line-height:1}
+.db{padding:16px 18px}
+.df{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--co);color:#fff}
+.btn.sec{background:var(--zone);color:var(--ink)}.btn.red{background:var(--nc);color:#fff}.btn.grn{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.fg label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.fg input,.fg select,.fg textarea,.lt2 textarea,.dr input,.dr select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
+.fg .w{grid-column:1/-1}
+.fg .ai,.dr .ai{background:var(--zone);border-color:var(--co)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
+.drop.over{border-color:var(--co);background:var(--zone)}
+.pg{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.pg figure{margin:0;flex:none;width:110px;position:relative}
+.pg img,.pg .pdf{width:110px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;background:var(--zone);font-weight:700;color:var(--mut)}
+.pg figcaption{font-size:12px;color:var(--mut);text-align:center}
+.pg .rm{position:absolute;top:4px;inset-inline-end:4px;border:0;border-radius:7px;background:rgb(0 0 0/.65);color:#fff;width:30px;height:30px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aist{font-size:14px;color:var(--co)}
+.ncd{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-inline-start:4px solid var(--nc)}
+.ncd h3{margin:0;font-size:16px}
+.dr{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:8px}
+.dr input,.dr select{font-size:15px;padding:8px}
+.dr .rm2{border:0;background:var(--zone);border-radius:8px;font-size:18px}
+@media(max-width:700px){.dr{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:8px}.dr [data-k=point]{grid-column:1/-1}}
+.vimgs{display:grid;gap:10px;margin-bottom:14px}
+.vimgs img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--zone)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px 16px;margin:0 0 14px}
+.kv div{border-bottom:1px solid var(--line);padding-bottom:6px}.kv dt{font-size:13px;color:var(--mut)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-height:320px;overflow:auto}
+.hist{list-style:none;margin:8px 0 0;padding:0;font-size:14px;display:grid;gap:6px}
+.nci{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:44px}
+.nci:hover{background:var(--zone)}
+.wfb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.stp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;border-inline-start:5px solid var(--line);display:grid;gap:2px}
+.stp.ok{border-inline-start-color:var(--ok)}.stp.wait{border-inline-start-color:var(--rv)}.stp.ret{border-inline-start-color:var(--nc)}
+.stp>span{font-size:14px;color:var(--mut)}.stp q{font-size:14px;quotes:none;background:var(--zone);border-radius:8px;padding:6px 10px;margin-top:4px}
+.apx{grid-column:1/-1;display:grid;gap:8px;background:var(--zone);border-radius:12px;padding:12px}
+.apx textarea{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
+.retb{background:light-dark(#fde8ec,#3a1420);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none;white-space:pre-wrap}
+.lock{background:var(--zone);border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+@media(max-width:600px){.wfb{grid-template-columns:1fr}}
+.lt2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.lt2 label{display:grid;gap:4px;font-weight:600;font-size:14px}.lt2 textarea{min-height:170px;font-size:15px}
+@media(max-width:600px){dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}}
+</style>
+
+<dialog id="dEd" aria-labelledby="edT">
+  <div class="dh"><h2 id="edT">تسجيل نموذج جديد</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="db">
+    <div class="retb" id="edRet"></div>
+    <div class="drop" id="drop">
+      <div class="row">
+        <button class="btn" id="bCam">تصوير بالكاميرا</button>
+        <button class="btn sec" id="bFile">رفع صور / PDF</button>
+        <button class="btn sec" id="bAiRead">قراءة النموذج بالذكاء الاصطناعي</button>
+        <input type="file" id="iCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="iFile" accept="image/*,application/pdf" multiple hidden>
+      </div>
+      <span class="mut" style="font-size:14px" id="upNote">صوّر كل صفحة من النموذج أو اسحب الملفات هنا. الذكاء الاصطناعي يقرأ الصور ويملأ البيانات ويطلّع نقاط عدم المطابقة لوحده.</span>
+      <div class="aist" id="aiSt" aria-live="polite"></div>
+      <div class="pg" id="pages"></div>
+    </div>
+    <div class="fg">
+      <label>نوع النموذج *<input id="e_formType" list="dlFT" required></label>
+      <label>خط الإنتاج<input id="e_line" list="dlLn"></label>
+      <label>الوردية<select id="e_shift"></select></label>
+      <label>التاريخ *<input id="e_date" type="date" required></label>
+      <label>المنتج<input id="e_product" list="dlPr"></label>
+      <label>رقم التشغيلة / اللوط<input id="e_batch"></label>
+      <label>مهندس الفحص<input id="e_inspector" list="dlIn"></label>
+      <label>الحالة<select id="e_status"><option>مطابق</option><option>غير مطابق</option><option selected>تحت المراجعة</option></select></label>
+      <label class="w">ملاحظات / إجراءات تصحيحية<textarea id="e_notes" rows="2"></textarea></label>
+      <label class="w">نص النموذج (للبحث)<textarea id="e_text" rows="4" placeholder="بيتملى تلقائياً لما تستخدم القراءة بالذكاء الاصطناعي، أو اكتبه بنفسك"></textarea></label>
+    </div>
+    <div class="ncd">
+      <div class="row" style="justify-content:space-between"><h3>نقاط عدم المطابقة في النموذج ده</h3><button class="btn sec" id="bAddNcD">+ إضافة نقطة</button></div>
+      <p class="mut" style="margin:4px 0 0;font-size:13px" id="ncdHint">كل نقطة هتتسجل في «سجل عدم المطابقة» عشان تتابعها لحد الإغلاق. اكتب البند والقراءة الفعلية والحد المسموح.</p>
+      <div id="ncDr"></div>
+    </div>
+    <datalist id="dlFT"></datalist><datalist id="dlLn"></datalist><datalist id="dlPr"></datalist><datalist id="dlIn"></datalist><datalist id="dlCat"></datalist>
+  </div>
+  <div class="df"><button class="btn" id="bSave">حفظ وإرسال للاعتماد</button><button class="btn sec" id="bDraft">حفظ كمسودة</button><button class="btn sec" data-close>إلغاء</button><span class="aist" id="svSt"></span></div>
+</dialog>
+
+<dialog id="dView" aria-labelledby="vT">
+  <div class="dh"><h2 id="vT"></h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="db" id="vB"></div>
+  <div class="df"><button class="btn" id="vEdit">تعديل</button><button class="btn sec" id="vAddNc">+ نقطة عدم مطابقة</button><button class="btn sec" id="vAsk">اسأل المساعد</button><button class="btn red" id="vDel">حذف</button></div>
+</dialog>
+
+<dialog id="dNc" aria-labelledby="ncT">
+  <div class="dh"><h2 id="ncT">نقطة عدم مطابقة</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="db">
+    <p class="row" style="margin:0 0 12px" id="ncSrc"></p>
+    <div class="fg">
+      <label class="w">البند / النقطة غير المطابقة *<input id="n_point"></label>
+      <label>التصنيف<input id="n_category" list="dlCat"></label>
+      <label>الخطورة<select id="n_severity"><option>حرج</option><option selected>رئيسي</option><option>بسيط</option></select></label>
+      <label>القراءة الفعلية<input id="n_value"></label>
+      <label>الحد / المواصفة<input id="n_limit"></label>
+      <label>الكمية المتأثرة<input id="n_qty" placeholder="مثال: 120 كرتونة"></label>
+      <label>المنتج<input id="n_product" list="dlPr"></label>
+      <label>التشغيلة<input id="n_batch"></label>
+      <label>الخط<input id="n_line" list="dlLn"></label>
+      <label>الوردية<input id="n_shift"></label>
+      <label>التاريخ<input id="n_date" type="date"></label>
+      <label class="w">الإجراء الفوري (التصحيح)<textarea id="n_correction" rows="2" placeholder="مثال: عزل التشغيلة وإعادة الفحص"></textarea></label>
+      <label class="w">الإجراء التصحيحي (CAPA) والسبب الجذري<textarea id="n_capa" rows="2"></textarea></label>
+      <label>المسؤول عن الإغلاق<input id="n_owner" list="dlIn"></label>
+      <label>موعد الإغلاق<input id="n_due" type="date"></label>
+      <label>حالة المتابعة<select id="n_status"><option>مفتوح</option><option>قيد التنفيذ</option><option>مغلق</option></select></label>
+      <label>تاريخ الإغلاق<input id="n_closedAt" type="date"></label>
+      <label class="w">التحقق من الفعالية<textarea id="n_verification" rows="2"></textarea></label>
+    </div>
+    <details style="margin-top:12px"><summary>سجل التعديلات</summary><ul class="hist" id="ncHist"></ul></details>
+  </div>
+  <div class="df"><button class="btn" id="nSave">حفظ</button><button class="btn grn" id="nClose">إغلاق النقطة</button><button class="btn red" id="nDel">حذف</button><button class="btn sec" data-close>إلغاء</button><span class="aist" id="nSvSt"></span></div>
+</dialog>
+
+<dialog id="dSet" aria-labelledby="sT">
+  <div class="dh"><h2 id="sT">القوائم والإعدادات</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="db"><p class="mut" style="margin-top:0">اكتب كل عنصر في سطر. القوائم دي بتظهر كاختيارات في التسجيل والفلترة ويستخدمها الذكاء الاصطناعي.</p><div class="lt2" id="lists"></div></div>
+  <div class="df"><button class="btn" id="bSaveSet">حفظ القوائم</button><button class="btn sec" data-close>إلغاء</button></div>
+</dialog>
+
+<dialog id="dAsk" style="width:min(460px,94vw);height:auto">
+  <div class="db"><p id="askT" style="margin:0 0 6px;white-space:pre-wrap"></p></div>
+  <div class="df"><button class="btn" id="askY">موافق</button><button class="btn sec" id="askN">إلغاء</button></div>
+</dialog>
+
+<style>
+#fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:20;border:0;border-radius:99px;background:var(--co);color:#fff;display:none;align-items:center;gap:8px;padding:12px 18px 12px 16px;min-height:52px;font-weight:700;box-shadow:0 10px 28px rgb(18 64 224/.4)}
+#chat{position:fixed;bottom:18px;inset-inline-end:18px;z-index:21;width:min(420px,calc(100vw - 24px));height:min(640px,82dvh);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0/.28);display:none;flex-direction:column;overflow:hidden}
+#chat.open{display:flex}
+.ch{background:#1240e0;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ch b{font-size:17px}.ch small{display:block;opacity:.85;font-size:12px}
+.ch .x{background:rgb(255 255 255/.18);color:#fff}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+.msg.user{align-self:flex-start;background:var(--co);color:#fff;border-end-start-radius:4px}
+.msg.ai{align-self:flex-end;background:var(--zone);border-end-end-radius:4px}
+.msg.sys{align-self:center;font-size:13px;color:var(--mut);background:none}
+.msg.wait{color:var(--mut)}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}
+.sug button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;min-height:36px}
+#cst{font-size:12px;color:var(--co);padding:0 14px;min-height:16px}
+.cf{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.cf textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:16px;height:46px}
+@media(max-width:600px){#chat{inset:auto 0 0 0;width:100vw;height:88dvh;border-radius:16px 16px 0 0}}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90vw}
+</style>
+<button id="fab" aria-label="المساعد الذكي"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2z" fill="#fff"/><circle cx="19" cy="19" r="2.2" fill="#9fb6ff"/></svg>المساعد الذكي</button>
+<aside id="chat" aria-label="المساعد الذكي">
+  <div class="ch"><div><b>المساعد الذكي</b><small>يبحث ويحلل ويعدّل في الأرشيف وسجل عدم المطابقة</small></div><div class="row"><button class="x" id="cNew" aria-label="محادثة جديدة" title="محادثة جديدة" style="font-size:15px;width:auto;padding:0 10px">جديد</button><button class="x" id="cX" aria-label="إغلاق">×</button></div></div>
+  <div id="log"><div class="msg sys">اطلب أي حاجة: بحث، إحصائية، تعديل نموذج، تسجيل أو إغلاق نقطة عدم مطابقة، إضافة للقوائم…</div></div>
+  <div class="sug" id="sug"></div>
+  <div id="cst" aria-live="polite"></div>
+  <form class="cf" id="cf"><textarea id="cIn" placeholder="اكتب طلبك…" aria-label="رسالة للمساعد"></textarea><button class="btn" id="cSend">إرسال</button></form>
+</aside>
+<div id="toast" role="status"></div>
+
+<script src="platform.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const days=(a,b)=>Math.max(0,Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5));
+const STATUSES=['مطابق','غير مطابق','تحت المراجعة'],NST=['مفتوح','قيد التنفيذ','مغلق'],SEV=['حرج','رئيسي','بسيط'];
+const WF=['مسودة','بانتظار الاعتماد','مرتجع للتعديل','معتمد'];
+const FIELDS=['formType','line','shift','date','product','batch','inspector','status','notes','text'];
+const NF=['point','category','severity','value','limit','qty','product','batch','line','shift','date','correction','capa','owner','due','status','closedAt','verification'];
+const LBL={formType:'نوع النموذج',line:'الخط',shift:'الوردية',date:'التاريخ',product:'المنتج',batch:'رقم التشغيلة',inspector:'مهندس الفحص',submittedAt:'الإرسال للاعتماد',status:'الحالة',notes:'ملاحظات',text:'النص المستخرج',files:'الصفحات',deleted:'الحذف',point:'البند',category:'التصنيف',severity:'الخطورة',value:'القراءة',limit:'الحد',qty:'الكمية',correction:'الإجراء الفوري',capa:'الإجراء التصحيحي',owner:'المسؤول',due:'موعد الإغلاق',closedAt:'تاريخ الإغلاق',verification:'التحقق'};
+const LISTS={formTypes:'أنواع النماذج',lines:'خطوط الإنتاج',shifts:'الورديات',products:'المنتجات',inspectors:'مهندسي الفحص',ncCats:'تصنيفات عدم المطابقة'};
+const DEF={formTypes:['فحص المنتج النهائي','مراقبة درجات الحرارة (CCP)','فحص المواد الخام الواردة','فحص التعبئة والتغليف والبطاقة','فحص كاشف المعادن','فحص الوزن الصافي','نظافة وتطهير الخط قبل التشغيل','فحص التجميد والجليز','تقرير عدم مطابقة','تقرير وردية الجودة','سجل معايرة الأجهزة','فحص النظافة الشخصية للعاملين'],lines:['خط 1','خط 2','خط 3','خط التعبئة','نفق التجميد IQF'],shifts:['الوردية الأولى','الوردية الثانية','الوردية الثالثة'],products:[],inspectors:[],ncCats:['درجة الحرارة','الوزن','كاشف المعادن','التعبئة والبطاقة','مواد غريبة','النظافة والتطهير','المواد الخام','الخواص الحسية','الجليز والتجميد','النظافة الشخصية','المعايرة','أخرى']};
+let db=null,assets=null,user=null,sample=null,dl=null,lim=null,me=null;
+let approvals={},canApprove=false;
+let records=[],ncs=[],settings=structuredClone(DEF),loaded=false,shown=48,editId=null,viewId=null,edFiles=[],edNcs=[],touched=new Set(),ncEditId=null,ncRec=null,view='archive';
+let filt={q:'',deleted:false},nfilt={q:''};
+const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+const toast=(t,ms=3200)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)};
+const byId=k=>{k=String(k||'').trim();return records.find(r=>r.id===k)||records.find(r=>norm(r.code)===norm(k))};
+const ncById=k=>{k=String(k||'').trim();return ncs.find(n=>n.id===k)||ncs.find(n=>norm(n.code)===norm(k))};
+const liveNcs=()=>ncs.filter(n=>!n.deleted);
+const ncOf=id=>liveNcs().filter(n=>n.recordId===id);
+const isLate=n=>n.status!=='مغلق'&&n.due&&n.due<today();
+const wfOf=r=>{if(!r.submittedAt)return'مسودة';const a=approvals[r.id];if(a&&a.forSubmit===r.submittedAt)return a.status==='معتمد'?'معتمد':'مرتجع للتعديل';return'بانتظار الاعتماد'};
+const wfCls=w=>w==='معتمد'?'p-done':w==='بانتظار الاعتماد'?'p-prog':w==='مرتجع للتعديل'?'p-open':'v-بسيط';
+const locked=r=>wfOf(r)==='معتمد'&&!canApprove;
+const fmtT=t=>t?new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'';
+const openDays=n=>days(n.date||today(),n.status==='مغلق'?(n.closedAt||today()):today());
+const hay=r=>r._h||(r._h=norm([r.code,r.formType,r.line,r.shift,r.date,r.product,r.batch,r.inspector,r.status,r.notes,r.text].join(' ')));
+const nHay=n=>n._h||(n._h=norm([n.code,n.recordCode,n.formType,...NF.map(k=>n[k])].join(' ')));
+const eqf=(v,f,loose)=>!f||norm(v)===norm(f)||(loose&&norm(v).includes(norm(f)));
+const inR=(d,f)=>(!f.from||(d||'')>=f.from)&&(!f.to||(d||'')<=f.to);
+function filtered(f=filt){
+  const terms=norm(f.q).split(/\s+/).filter(Boolean);
+  return records.filter(r=>!!r.deleted===!!f.deleted&&eqf(r.formType,f.formType,f.loose)&&eqf(r.line,f.line,f.loose)&&eqf(r.shift,f.shift,f.loose)&&eqf(r.status,f.status)&&eqf(wfOf(r),f.wf)&&eqf(r.product,f.product,1)&&eqf(r.batch,f.batch,1)&&eqf(r.inspector,f.inspector,1)&&inR(r.date,f)&&(!f.noNc||(r.status==='غير مطابق'&&!ncOf(r.id).length))&&(!terms.length||terms.every(t=>hay(r).includes(t))))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+}
+function ncFiltered(f=nfilt){
+  const terms=norm(f.q).split(/\s+/).filter(Boolean);
+  return liveNcs().filter(n=>eqf(n.status,f.status)&&eqf(n.category,f.category,f.loose)&&eqf(n.severity,f.severity)&&eqf(n.line,f.line,f.loose)&&eqf(n.product,f.product,1)&&eqf(n.owner,f.owner,1)&&(!f.recordId||n.recordId===f.recordId||n.recordCode===f.recordId)&&inR(n.date,f)&&(!f.late||isLate(n))&&(!terms.length||terms.every(t=>nHay(n).includes(t))))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
+}
+const uni=(list,key,src=records)=>[...new Set([...(settings[list]||[]),...src.filter(r=>!r.deleted).map(r=>r[key]).filter(Boolean)])];
+const opts=(arr,ph)=>`<option value="">${esc(ph)}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+const setSel=(id,html)=>{const e=$('#'+id),v=e.value;e.innerHTML=html;e.value=v};
+const dlist=(id,arr)=>$('#'+id).innerHTML=arr.map(v=>`<option value="${esc(v)}">`).join('');
+function fillLists(){
+  setSel('fFT',opts(uni('formTypes','formType'),'كل أنواع النماذج'));
+  setSel('fLn',opts(uni('lines','line'),'كل الخطوط'));
+  setSel('fSh',opts(uni('shifts','shift'),'كل الورديات'));
+  setSel('fSt',opts(STATUSES,'كل الحالات'));
+  setSel('fWf',opts(WF,'كل مراحل الاعتماد'));
+  setSel('e_shift',opts(settings.shifts,'—'));
+  setSel('nSt',opts(NST,'كل حالات المتابعة'));
+  setSel('nCat',opts(uni('ncCats','category',ncs),'كل التصنيفات'));
+  setSel('nSev',opts(SEV,'كل درجات الخطورة'));
+  setSel('nLn',opts(uni('lines','line'),'كل الخطوط'));
+  setSel('aLn',opts(uni('lines','line'),'كل الخطوط'));
+  setSel('aPr',opts(uni('products','product',ncs),'كل المنتجات'));
+  dlist('dlFT',uni('formTypes','formType'));dlist('dlLn',uni('lines','line'));dlist('dlPr',uni('products','product'));dlist('dlIn',[...new Set([...uni('inspectors','inspector'),...ncs.map(n=>n.owner).filter(Boolean)])]);dlist('dlCat',uni('ncCats','category',ncs));
+}
+function kpis(){
+  const live=records.filter(r=>!r.deleted),m=today().slice(0,7),tm=live.filter(r=>(r.date||'').startsWith(m));
+  const nc=tm.filter(r=>r.status==='غير مطابق').length,ln=liveNcs(),op=ln.filter(n=>n.status!=='مغلق').length,late=ln.filter(isLate).length;
+  const pend=live.filter(r=>wfOf(r)==='بانتظار الاعتماد').length,ret=live.filter(r=>wfOf(r)==='مرتجع للتعديل').length;
+  $('#kpis').innerHTML=[[live.length,'إجمالي الأرشيف','all'],[tm.length,'نماذج هذا الشهر','month'],[pend,'بانتظار الاعتماد','wf'],[ret,'مرتجعة للتعديل','ret'],[nc,'غير مطابق هذا الشهر','nc'],[op,'نقاط مفتوحة','open'],[late,'نقاط متأخرة','late']].map(([v,l,k])=>`<button class="kpi ${(k==='nc'||k==='late'||k==='ret')&&v?'nc':''}" data-k="${k}"><b>${v}</b><span>${l}</span></button>`).join('');
+  $('#bdNc').textContent=op||'';
+}
+function card(r){
+  const f=(r.files||[])[0],n=STATUSES.indexOf(r.status),nn=ncOf(r.id).length;
+  const th=!f?'<div class="th">بدون صورة</div>':f.type==='application/pdf'?'<div class="th">PDF</div>':`<img class="th" loading="lazy" src="/_blob/${esc(f.id)}" alt="">`;
+  return `<button class="rc" data-id="${esc(r.id)}">${th}<span class="st ${n>=0?'s'+n:''}">${esc(r.status||'—')}</span>${nn?`<span class="ncn">${nn} نقطة</span>`:''}<b>${esc(r.formType||'نموذج')}</b><span class="meta">${esc(r.date||'')}${r.shift?' · '+esc(r.shift):''}${r.line?' · '+esc(r.line):''}</span><span class="meta">${esc(r.product||'')}${r.batch?' · تشغيلة '+esc(r.batch):''}</span><span class="row" style="justify-content:space-between"><span class="pill ${wfCls(wfOf(r))}">${wfOf(r)}</span><span class="code">${esc(r.code||'')} · ${(r.files||[]).length} ص</span></span></button>`;
+}
+function render(){
+  if(!loaded)return;
+  const list=filtered();
+  const nt=$('#note'),bulk=canApprove&&filt.wf==='بانتظار الاعتماد'&&list.length&&!filt.deleted;
+  nt.style.display=bulk?'flex':'none';nt.innerHTML=bulk?`<span>${list.length} نموذج بانتظار اعتمادك. افتح كل نموذج وراجعه، أو اعتمد المعروض كله مرة واحدة بعد المراجعة.</span><button id="bulkOk">اعتماد المعروض (${list.length})</button>`:'';
+  const act=[filt.q&&'بحث: '+filt.q,filt.formType,filt.line,filt.shift,filt.status,filt.wf,filt.product,filt.batch,filt.inspector,filt.from&&'من '+filt.from,filt.to&&'إلى '+filt.to,filt.deleted&&'المحذوفة',filt.noNc&&'غير مطابق بدون نقاط مسجلة'].filter(Boolean);
+  $('#cnt').innerHTML=`<span>${list.length} نموذج</span>`+act.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
+  $('#state').style.display=list.length?'none':'block';
+  $('#state').innerHTML=records.length?'<b>مفيش نتائج</b>جرّب كلمة بحث تانية أو امسح الفلاتر.':'<b>الأرشيف فاضي لسه</b>اضغط «تسجيل نموذج» وصوّر أول نموذج جودة من الخط.';
+  $('#grid').innerHTML=list.slice(0,shown).map(card).join('');
+  $('#more').style.display=list.length>shown?'block':'none';
+}
+function renderAll(){kpis();if(view==='archive')render();if(view==='nc')renderNc();if(view==='analysis')renderAn()}
+function readUI(){filt={q:$('#q').value.trim(),formType:$('#fFT').value,line:$('#fLn').value,shift:$('#fSh').value,status:$('#fSt').value,wf:$('#fWf').value,from:$('#fFrom').value,to:$('#fTo').value,deleted:$('#fDel').checked};shown=48;render()}
+['#q','#fFT','#fLn','#fSh','#fSt','#fWf','#fFrom','#fTo','#fDel'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',readUI));
+function setUI(f){$('#q').value=f.q||'';$('#fFT').value=f.formType||'';$('#fLn').value=f.line||'';$('#fSh').value=f.shift||'';$('#fSt').value=f.status||'';$('#fWf').value=f.wf||'';$('#fFrom').value=f.from||'';$('#fTo').value=f.to||'';$('#fDel').checked=!!f.deleted;filt=f;shown=48;go('archive')}
+$('#bClr').onclick=()=>setUI({q:'',deleted:false});
+$('#more').onclick=()=>{shown+=48;render()};
+$('#kpis').onclick=e=>{const k=e.target.closest('.kpi')?.dataset.k;if(!k)return;const m=today().slice(0,7);
+  if(k==='wf')return setUI({wf:'بانتظار الاعتماد'});if(k==='ret')return setUI({wf:'مرتجع للتعديل'});
+  if(k==='open')return setNcUI({status:'',q:'',openOnly:true});if(k==='late')return setNcUI({late:true});
+  setUI(k==='month'?{from:m+'-01',to:m+'-31'}:k==='nc'?{status:'غير مطابق',from:m+'-01',to:m+'-31'}:{})};
+$('#grid').onclick=e=>{const id=e.target.closest('.rc')?.dataset.id;if(id)openView(id)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function ask(t){return new Promise(res=>{$('#askT').textContent=t;const d=$('#dAsk');const done=v=>{d.close();res(v)};$('#askY').onclick=()=>done(true);$('#askN').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal()})}
+
+/* ---------- routing ---------- */
+function go(v){if(location.hash.slice(1)!==v)location.hash=v;else route()}
+function route(){const h=location.hash.slice(1);view=['nc','analysis'].includes(h)?h:'archive';
+  ['archive','nc','analysis'].forEach(x=>{$('#v_'+x).classList.toggle('on',x===view);$('#t_'+x).classList.toggle('on',x===view);$('#t_'+x).setAttribute('aria-current',x===view?'page':'false')});renderAll()}
+addEventListener('hashchange',route);
+
+/* ---------- add / edit form ---------- */
+function shiftNow(){const h=new Date().getHours();return settings.shifts[h>=6&&h<14?0:h>=14&&h<22?1:2]||''}
+function openEd(r){
+  editId=r?.id||null;touched=new Set();fillLists();
+  $('#edT').textContent=r?'تعديل نموذج '+(r.code||''):'تسجيل نموذج جديد';
+  const v=r||{date:today(),shift:shiftNow(),status:'تحت المراجعة'};
+  FIELDS.forEach(k=>{const el=$('#e_'+k);el.value=v[k]||'';el.classList.remove('ai')});
+  if(!r)$('#e_status').value='تحت المراجعة';
+  edFiles=(r?.files||[]).map(f=>({...f}));edNcs=[];renderPages();renderDr();
+  $('#ncdHint').textContent=r?`النموذج ده عليه ${ncOf(r.id).length} نقطة مسجلة (بتتعدل من شاشة عرض النموذج). أي نقطة تضيفها هنا هتتسجل جديدة.`:'كل نقطة هتتسجل في «سجل عدم المطابقة» عشان تتابعها لحد الإغلاق. اكتب البند والقراءة الفعلية والحد المسموح.';
+  const w=r?wfOf(r):'',a=r&&approvals[r.id],rb=$('#edRet');
+  rb.style.display=w==='مرتجع للتعديل'||w==='معتمد'?'block':'none';
+  rb.textContent=w==='مرتجع للتعديل'?'رئيس القسم رجّع النموذج للتعديل:\n'+(a?.comment||'—')+'\nعدّل المطلوب واضغط «حفظ وإرسال للاعتماد».':w==='معتمد'?'النموذج ده معتمد. أي تعديل هيرجّعه «بانتظار الاعتماد» ويحتاج اعتماد جديد.':'';
+  $('#aiSt').textContent='';$('#svSt').textContent='';$('#dEd').showModal();
+}
+FIELDS.forEach(k=>$('#e_'+k).addEventListener('input',()=>{touched.add(k);$('#e_'+k).classList.remove('ai')}));
+function renderDr(){
+  $('#ncDr').innerHTML=edNcs.map((n,i)=>`<div class="dr" data-i="${i}"><input data-k="point" class="${n._ai?'ai':''}" placeholder="البند (مثال: حرارة المنتج بعد النفق)" value="${esc(n.point)}" aria-label="البند"><input data-k="category" list="dlCat" placeholder="التصنيف" value="${esc(n.category)}" aria-label="التصنيف"><select data-k="severity" aria-label="الخطورة">${SEV.map(s=>`<option${s===n.severity?' selected':''}>${s}</option>`).join('')}</select><input data-k="value" placeholder="القراءة" value="${esc(n.value)}" aria-label="القراءة"><input data-k="limit" placeholder="الحد" value="${esc(n.limit)}" aria-label="الحد"><button class="rm2" data-rm aria-label="حذف النقطة">×</button></div>`).join('');
+}
+$('#ncDr').addEventListener('input',e=>{const r=e.target.closest('.dr');if(r&&e.target.dataset.k)edNcs[+r.dataset.i][e.target.dataset.k]=e.target.value});
+$('#ncDr').addEventListener('change',e=>{const r=e.target.closest('.dr');if(r&&e.target.dataset.k)edNcs[+r.dataset.i][e.target.dataset.k]=e.target.value});
+$('#ncDr').onclick=e=>{if(e.target.closest('[data-rm]')){edNcs.splice(+e.target.closest('.dr').dataset.i,1);renderDr()}};
+$('#bAddNcD').onclick=()=>{edNcs.push({point:'',category:'',severity:'رئيسي',value:'',limit:''});renderDr();$('#ncDr .dr:last-child input').focus()};
+function renderPages(){
+  $('#pages').innerHTML=edFiles.map((f,i)=>{const src=f.blob?f.url:'/_blob/'+f.id;
+    return `<figure>${f.type==='application/pdf'?'<div class="pdf">PDF</div>':`<img src="${esc(src)}" alt="">`}<button class="rm" data-i="${i}" aria-label="إزالة">×</button><figcaption>صفحة ${i+1}</figcaption></figure>`}).join('');
+}
+$('#pages').onclick=e=>{const i=e.target.closest('.rm')?.dataset.i;if(i==null)return;const f=edFiles.splice(+i,1)[0];if(f.blob)URL.revokeObjectURL(f.url);renderPages()};
+async function shrink(file){
+  if(!file.type.startsWith('image/')||file.type==='image/gif')return file;
+  try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,2200/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));}catch{return file}
+}
+async function addFiles(list){
+  for(const f of list){if(!/^image\/|application\/pdf/.test(f.type)){toast('نوع ملف غير مدعوم: '+f.name);continue}
+    const b=await shrink(f);edFiles.push({blob:b,url:URL.createObjectURL(b),type:b.type||f.type,name:f.name})}
+  renderPages();
+}
+$('#bCam').onclick=()=>$('#iCam').click();$('#bFile').onclick=()=>$('#iFile').click();
+$('#iCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#iFile').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const drop=$('#drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])};
+
+const ERR={rate_limited:'وصلت للحد المسموح حالياً، جرّب بعد شوية.',session_expired:'الجلسة انتهت، حدّث الصفحة وسجّل دخول تاني.',not_granted:'حسابك ملوش صلاحية على الخاصية دي. كلم مسؤول البرنامج.',sampling_disabled:'الذكاء الاصطناعي مش متفعّل في البرنامج.',network:'الاتصال بالسيرفر فشل، اتأكد من النت وجرّب تاني.',upstream:'خدمة الذكاء الاصطناعي مش متاحة دلوقتي، جرّب بعد شوية.',refused:'الطلب اترفض، جرّب صياغة تانية.',image_rejected:'الصورة مش مقبولة (نوع أو حجم)، جرّب صورة تانية.',invalid_json:'مقدرتش أفهم الرد، جرّب تاني.',images_unavailable:'قراءة الصور مش متاحة في العرض ده.',prompt_too_large:'الطلب كبير قوي، قلّل المطلوب.'};
+const errMsg=e=>ERR[e?.code]||'حصل خطأ مؤقت، جرّب تاني.';
+
+$('#bAiRead').onclick=async()=>{
+  const st=$('#aiSt');
+  if(!sample){st.textContent='الذكاء الاصطناعي غير متاح في العرض ده.';return}
+  const imgs=edFiles.filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length){st.textContent='صوّر أو ارفع صورة النموذج الأول (ملفات PDF بتتحفظ بس مش بتتقرا).';return}
+  if(!lim?.images){st.textContent='قراءة الصور مش متاحة في العرض ده.';return}
+  $('#bAiRead').disabled=true;st.textContent='بيقرأ النموذج… (ممكن ياخد دقيقة)';
+  try{
+    const blobs=[];for(const f of imgs.slice(0,lim.images.maxCount||5))blobs.push(f.blob||await fetch('/_blob/'+f.id).then(r=>r.blob()));
+    const p=`الصور دي لصفحات نموذج أو تقرير جودة ورقي من خط إنتاج في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). اقرأها كويس واستخرج البيانات.
+رجّع JSON فقط بالشكل ده:
+{"formType":"","line":"","shift":"","date":"YYYY-MM-DD","product":"","batch":"","inspector":"","status":"","notes":"","text":"","ncs":[{"point":"","category":"","severity":"","value":"","limit":"","qty":"","correction":""}]}
+- formType: اختار أقرب واحد من: ${settings.formTypes.join('، ')}. لو مفيش مناسب اكتب اسم النموذج زي ما هو مكتوب.
+- line من: ${settings.lines.join('، ')} (أو زي ما هو مكتوب). shift من: ${settings.shifts.join('، ')}.
+- المنتجات المعروفة: ${settings.products.join('، ')||'—'}. المفتشين المعروفين: ${settings.inspectors.join('، ')||'—'}.
+- status: "غير مطابق" لو فيه أي قراءة خارج الحدود أو علامة عدم مطابقة أو رفض، "مطابق" لو كل القراءات ضمن الحدود، وإلا "تحت المراجعة".
+- ncs: بند لكل قراءة أو نقطة خارج الحدود أو غير مطابقة في النموذج (فاضية [] لو مفيش). point: اسم البند/الفحص ومكانه أو وقته. category من: ${settings.ncCats.join('، ')}. severity: "حرج" لو بيمس سلامة الغذاء (معادن، مواد غريبة، حرارة CCP خارج الحد، حساسية)، "رئيسي" لو بيمس المواصفة أو القانون (وزن، بطاقة، جودة)، "بسيط" لغير كده. value القراءة الفعلية، limit الحد أو المواصفة المكتوبة، qty الكمية المتأثرة لو مكتوبة، correction الإجراء اللي اتعمل لو مكتوب.
+- notes: ملخص قصير بالعربي للملاحظات والإجراءات.
+- text: نسخ نصي كامل لمحتوى النموذج (العناوين والجداول صف بصف) عشان البحث.
+- أي حقل مش واضح سيبه "" ومتخمنش. التاريخ بصيغة YYYY-MM-DD.`;
+    const j=await sample.json(p,{images:blobs});
+    let n=0;
+    FIELDS.forEach(k=>{let v=j&&j[k]!=null?String(j[k]).trim():'';if(!v||touched.has(k))return;
+      if(k==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;if(k==='status'&&!STATUSES.includes(v))return;
+      if(k==='shift'&&!settings.shifts.includes(v)){const o=document.createElement('option');o.value=o.textContent=v;$('#e_shift').append(o)}
+      $('#e_'+k).value=v;$('#e_'+k).classList.add('ai');n++});
+    const found=(Array.isArray(j?.ncs)?j.ncs:[]).filter(x=>x&&x.point).map(x=>({point:String(x.point),category:String(x.category||''),severity:SEV.includes(x.severity)?x.severity:'رئيسي',value:String(x.value||''),limit:String(x.limit||''),qty:String(x.qty||''),correction:String(x.correction||''),_ai:1}));
+    edNcs=[...edNcs.filter(x=>!x._ai),...found];renderDr();
+    st.textContent=(n?`تم ملء ${n} حقول (المظللة)`:'مقدرتش أطلع بيانات واضحة من الصورة')+(found.length?` وطلعت ${found.length} نقطة عدم مطابقة تحت`:'')+'. راجعها قبل الحفظ.';
+  }catch(e){st.textContent=errMsg(e)}
+  finally{$('#bAiRead').disabled=false}
+};
+
+const rnd=()=>Math.random().toString(36).slice(2,6).toUpperCase();
+const newCode=(p,date)=>p+'-'+String(date||today()).replace(/-/g,'').slice(2)+'-'+rnd();
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function saveDoc(col,r,changes,act,ai){
+  const base={...r};delete base.id;delete base._h;const at=Date.now();
+  const history=[...(r.history||[]),{at,by:me,ai:!!ai,act,fields:Object.keys(changes)}].slice(-40);
+  await db.collection(col).doc(r.id).set({...base,...changes,updatedAt:at,history});
+}
+const saveRec=(r,c,a,ai)=>saveDoc('records',r,c,a,ai),saveNc=(n,c,a,ai)=>saveDoc('ncs',n,c,a,ai);
+async function createNc(rec,f,ai){
+  const id=newId('n'),at=Date.now();
+  const d={recordId:rec.id,recordCode:rec.code||'',formType:rec.formType||'',date:rec.date||today(),line:rec.line||'',shift:rec.shift||'',product:rec.product||'',batch:rec.batch||'',point:'',category:'',severity:'رئيسي',value:'',limit:'',qty:'',correction:'',capa:'',owner:'',due:'',status:'مفتوح',closedAt:'',verification:''};
+  for(const k of NF)if(f[k]!=null&&String(f[k]).trim()!=='')d[k]=String(f[k]).trim();
+  if(d.status==='مغلق'&&!d.closedAt)d.closedAt=today();
+  await db.collection('ncs').doc(id).set({...d,code:newCode('NC',d.date),createdAt:at,createdBy:me,updatedAt:at,history:[{at,by:me,ai:!!ai,act:'إنشاء'}]});
+  return d;
+}
+async function learn(d){
+  let ch=false;const s=structuredClone(settings);
+  [['formTypes','formType'],['lines','line'],['products','product'],['inspectors','inspector'],['ncCats','category']].forEach(([l,k])=>{if(d[k]&&!s[l].includes(d[k])){s[l].push(d[k]);ch=true}});
+  if(ch){try{await db.doc('settings/main').set(s);settings=s}catch{}}
+}
+async function doSave(submit){
+  if(!db){toast('الحفظ غير متاح — حدّث الصفحة وسجّل دخول.');return}
+  const d={};FIELDS.forEach(k=>d[k]=$('#e_'+k).value.trim());
+  if(!d.formType||!d.date){$('#svSt').textContent='نوع النموذج والتاريخ مطلوبين.';return}
+  const drafts=edNcs.filter(n=>n.point.trim());
+  if(drafts.length&&!touched.has('status')&&d.status!=='غير مطابق')d.status='غير مطابق';
+  const btn=$(submit?'#bSave':'#bDraft');btn.disabled=true;
+  try{
+    if(editId&&locked(byId(editId)))throw{msg:'النموذج معتمد ومقفول. التعديل لرئيس القسم بس.'};
+    const news=edFiles.filter(f=>f.blob);
+    if(news.length&&!assets)throw{msg:'رفع الصور غير متاح لحسابك (صلاحيتك اطلاع فقط).'};
+    let i=0;for(const f of edFiles)if(f.blob){$('#svSt').textContent=`جاري رفع الصفحة ${++i} من ${news.length}…`;const a=await assets.upload(f.blob);URL.revokeObjectURL(f.url);Object.assign(f,{id:a.id,type:a.contentType||f.type});delete f.blob;delete f.url}
+    d.files=edFiles.map(({id,type,name})=>({id,type,name:name||''}));
+    $('#svSt').textContent='جاري الحفظ…';let rec;
+    if(editId){const r=byId(editId);const ch={};Object.keys(d).forEach(k=>{if(JSON.stringify(d[k])!==JSON.stringify(r[k]??(k==='files'?[]:'')))ch[k]=d[k]});
+      const w=wfOf(r);let act='تعديل';
+      if(submit&&w!=='بانتظار الاعتماد'){ch.submittedAt=Date.now();ch.submittedBy=me;act=w==='مرتجع للتعديل'?'إعادة إرسال للاعتماد':'إرسال للاعتماد'}
+      else if(w==='معتمد'&&Object.keys(ch).length){ch.submittedAt=Date.now();ch.submittedBy=me;act='تعديل بعد الاعتماد (يحتاج اعتماد جديد)'}
+      if(Object.keys(ch).length)await saveRec(r,ch,act);rec={...r,...d};}
+    else{const id=newId('r'),at=Date.now();rec={...d,id,code:newCode('QF',d.date)};
+      const sub=submit?{submittedAt:at,submittedBy:me}:{};
+      await db.collection('records').doc(id).set({...d,...sub,code:rec.code,createdAt:at,createdBy:me,updatedAt:at,history:[{at,by:me,act:submit?'إنشاء وإرسال للاعتماد':'إنشاء (مسودة)'}]});}
+    for(const n of drafts){$('#svSt').textContent='جاري تسجيل نقاط عدم المطابقة…';await createNc(rec,n,!!n._ai);await learn(n)}
+    await learn(d);$('#dEd').close();toast((submit?'اتحفظ واتبعت لرئيس القسم للاعتماد':editId?'اتحفظ التعديل':'اتحفظ كمسودة')+(drafts.length?` واتسجلت ${drafts.length} نقطة عدم مطابقة.`:'.'));
+  }catch(e){$('#svSt').textContent=e?.msg||'الحفظ فشل: '+(e?.message||'تأكد من الصلاحيات والاتصال')}
+  finally{btn.disabled=false}
+}
+$('#bSave').onclick=()=>doSave(true);$('#bDraft').onclick=()=>doSave(false);
+
+/* ---------- approval workflow ---------- */
+async function submitRec(r,ai){
+  if(r.deleted)throw new Error('النموذج محذوف');const w=wfOf(r);if(w==='بانتظار الاعتماد')return'already';if(w==='معتمد')throw new Error('النموذج معتمد بالفعل');
+  await saveRec(r,{submittedAt:Date.now(),submittedBy:me},w==='مرتجع للتعديل'?'إعادة إرسال للاعتماد':'إرسال للاعتماد',ai);
+}
+async function review(r,ok,comment,ai){
+  if(!canApprove)throw new Error('الاعتماد لرئيس القسم بس.');
+  if(wfOf(r)!=='بانتظار الاعتماد')throw new Error(`النموذج ${r.code} مش بانتظار الاعتماد`);
+  if(!ok&&!String(comment||'').trim())throw new Error('اكتب سبب الإرجاع للمهندس');
+  const prev=approvals[r.id],at=Date.now(),act=ok?'اعتماد':'إرجاع للتعديل';
+  await db.collection('approvals').doc(r.id).set({recordId:r.id,recordCode:r.code||'',status:ok?'معتمد':'مرتجع',comment:String(comment||'').trim(),by:me,at,forSubmit:r.submittedAt,ai:!!ai,history:[...(prev?.history||[]),{at,by:me,act,comment:String(comment||'').trim(),ai:!!ai}].slice(-30)});
+  try{await saveRec(r,{},act+(comment?': '+String(comment).slice(0,120):''),ai)}catch{}
+}
+$('#note').onclick=async e=>{if(e.target.id!=='bulkOk')return;const l=filtered();
+  if(!await ask(`اعتماد ${l.length} نموذج باسمك كرئيس قسم؟\nاتأكد إنك راجعتهم.`))return;
+  let n=0;for(const r of l){try{await review(r,true,'');n++}catch{}}toast(`اتعتمد ${n} نموذج.`)};
+$('#bNew').onclick=()=>openEd(null);
+
+/* ---------- view form ---------- */
+const nameOf=async(sel)=>{if(!user)return;const els=[...document.querySelectorAll(sel)];const ids=[...new Set(els.map(s=>s.dataset.u).filter(Boolean))];if(!ids.length)return;const ps=await user.profiles(ids).catch(()=>({}));els.forEach(s=>{if(s.dataset.u)s.textContent=ps?.[s.dataset.u]?.name||(s.textContent&&s.textContent!=='…'?s.textContent:'مستخدم')})};
+const histHtml=h=>(h||[]).slice().reverse().map(x=>`<li><b>${esc(x.act)}</b> · ${esc(new Date(x.at).toLocaleString('ar-EG'))} · <span data-u="${esc(x.by||'')}">${x.by?'…':'—'}</span>${x.ai?' (عن طريق الذكاء الاصطناعي)':''}${x.fields?.length?' — '+esc(x.fields.map(f=>LBL[f]||f).join('، ')):''}</li>`).join('');
+const stCls=s=>s==='مغلق'?'p-done':s==='قيد التنفيذ'?'p-prog':'p-open';
+async function openView(id){
+  const r=byId(id);if(!r)return;const prevId=$('#dView').open?viewId:null;viewId=r.id;
+  $('#vT').textContent=(r.formType||'نموذج')+' · '+(r.code||'');
+  const imgs=(r.files||[]).map((f,i)=>f.type==='application/pdf'?`<a class="btn sec" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener">فتح PDF (صفحة ${i+1})</a>`:`<a href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" title="فتح بالحجم الكامل"><img src="/_blob/${esc(f.id)}" alt="صفحة ${i+1}" loading="lazy"></a>`).join('');
+  const kv=['code','status','date','shift','line','formType','product','batch','inspector'].map(k=>`<div><dt>${k==='code'?'الكود':LBL[k]}</dt><dd>${esc(r[k]||'—')}</dd></div>`).join('');
+  const nl=ncOf(r.id);
+  const ncH=`<details open><summary>نقاط عدم المطابقة (${nl.length})</summary>${nl.length?nl.map(n=>`<button class="nci" data-nc="${esc(n.id)}"><span class="pill v-${esc(n.severity)}">${esc(n.severity)}</span><b>${esc(n.point)}</b>${n.value||n.limit?`<span class="mut">${esc(n.value)}${n.limit?' / الحد '+esc(n.limit):''}</span>`:''}<span class="pill ${stCls(n.status)}">${esc(n.status)}</span>${isLate(n)?'<span class="lt">متأخرة</span>':''}</button>`).join(''):'<p class="mut" style="margin:8px 0 0">مفيش نقاط مسجلة على النموذج ده.</p>'}</details>`;
+  const w=wfOf(r),a=approvals[r.id],cur=a&&a.forSubmit===r.submittedAt;
+  const s1=r.submittedAt?`<div class="stp ok"><b>١. مهندس الفحص — أرسل النموذج</b><span><span data-u="${esc(r.submittedBy||'')}">${esc(r.inspector||'—')}</span> · ${esc(fmtT(r.submittedAt))}</span></div>`:`<div class="stp wait"><b>١. مهندس الفحص</b><span>${esc(r.inspector||'')} — لسه مسودة، مااتبعتش للاعتماد</span></div>`;
+  const s2=w==='معتمد'?`<div class="stp ok"><b>٢. رئيس القسم — معتمد ✓</b><span><span data-u="${esc(a.by||'')}">…</span> · ${esc(fmtT(a.at))}</span>${a.comment?`<q>${esc(a.comment)}</q>`:''}</div>`
+    :w==='مرتجع للتعديل'?`<div class="stp ret"><b>٢. رئيس القسم — مرتجع للتعديل</b><span><span data-u="${esc(a.by||'')}">…</span> · ${esc(fmtT(a.at))}</span><q>${esc(a.comment||'')}</q></div>`
+    :w==='بانتظار الاعتماد'?`<div class="stp wait"><b>٢. رئيس القسم — بانتظار المراجعة والاعتماد</b><span>${a&&!cur?'اتعدّل أو اتبعت تاني بعد آخر قرار':'لسه ماتراجعش'}</span></div>`
+    :`<div class="stp"><b>٢. اعتماد رئيس القسم</b><span>بعد ما المهندس يبعت النموذج</span></div>`;
+  const ax=r.deleted?'':w==='بانتظار الاعتماد'&&canApprove?`<div class="apx"><b>مراجعة رئيس القسم</b><textarea id="apC" rows="2" placeholder="ملاحظات المراجعة (مطلوبة لو هترجّع النموذج)"></textarea><div class="row"><button class="btn grn" id="apOk">اعتماد النموذج</button><button class="btn red" id="apRet">إرجاع للمهندس للتعديل</button></div></div>`
+    :(w==='مسودة'||w==='مرتجع للتعديل')?`<div class="apx"><div class="row"><button class="btn" id="apSub">${w==='مسودة'?'إرسال للاعتماد':'إعادة الإرسال للاعتماد'}</button><span class="mut" style="font-size:14px">${w==='مرتجع للتعديل'?'عدّل المطلوب الأول من زر «تعديل»، أو ابعته تاني لو اتصلح.':'هيروح لرئيس القسم يراجعه ويعتمده.'}</span></div></div>`:'';
+  const keepC=prevId===r.id?$('#apC')?.value:'';
+  const wfH=`<div class="wfb">${s1}${s2}${ax}</div>${locked(r)?'<p class="lock">النموذج معتمد ومقفول للتعديل. التعديل لرئيس القسم بس.</p>':''}`;
+  $('#vB').innerHTML=`${r.deleted?'<p class="note" style="display:block">النموذج ده في المحذوفات.</p>':''}${wfH}<div class="vimgs">${imgs||'<p class="mut">مفيش صور مرفقة.</p>'}</div><dl class="kv">${kv}</dl>${ncH}${r.notes?`<details open><summary>ملاحظات / إجراءات</summary><pre class="txt">${esc(r.notes)}</pre></details>`:''}${r.text?`<details><summary>النص المستخرج من النموذج</summary><pre class="txt">${esc(r.text)}</pre></details>`:''}<details><summary>سجل التعديلات (${(r.history||[]).length})</summary><ul class="hist">${histHtml(r.history)}</ul></details>`;
+  $('#vDel').textContent=r.deleted?'استرجاع':'حذف';
+  $('#vEdit').style.display=$('#vDel').style.display=locked(r)?'none':'';
+  if(keepC&&$('#apC'))$('#apC').value=keepC;
+  $('#dView').open||$('#dView').showModal();nameOf('#vB [data-u]');
+}
+$('#vB').onclick=async e=>{
+  const id=e.target.closest('.nci')?.dataset.nc;if(id)return openNc(id);
+  const b=e.target.closest('#apOk,#apRet,#apSub');if(!b)return;const r=byId(viewId);if(!r)return;
+  b.disabled=true;
+  try{
+    if(b.id==='apSub'){await submitRec(r);toast('اتبعت لرئيس القسم للاعتماد.')}
+    else{const ok=b.id==='apOk',c=$('#apC').value;
+      if(!ok&&!c.trim()){toast('اكتب سبب الإرجاع عشان المهندس يعرف يعدّل إيه.');$('#apC').focus();b.disabled=false;return}
+      if(ok&&!await ask(`اعتماد النموذج ${r.code} باسمك؟`)){b.disabled=false;return}
+      await review(r,ok,c);toast(ok?'اتعتمد النموذج.':'اترجع النموذج للمهندس.')}
+  }catch(err){toast(err?.message||'العملية فشلت — تأكد من الصلاحيات.');b.disabled=false}
+};
+$('#vEdit').onclick=()=>{const r=byId(viewId);$('#dView').close();openEd(r)};
+$('#vAddNc').onclick=()=>openNc(null,byId(viewId));
+$('#vDel').onclick=async()=>{const r=byId(viewId);if(!r||locked(r))return;
+  if(!r.deleted&&!await ask(`حذف النموذج ${r.code}؟\nهيتنقل للمحذوفات ويمكن استرجاعه.`))return;
+  try{await saveRec(r,{deleted:!r.deleted},r.deleted?'استرجاع':'حذف');$('#dView').close();toast(r.deleted?'اترجع النموذج.':'اتنقل للمحذوفات.')}catch{toast('العملية فشلت — تأكد من الصلاحيات.')}};
+$('#vAsk').onclick=()=>{const r=byId(viewId);$('#dView').close();openChat();send(`لخصلي النموذج ${r.code} ونقاط عدم المطابقة بتاعته وقولي إيه محتاج متابعة.`)};
+
+/* ---------- NC dialog ---------- */
+function openNc(id,rec){
+  const n=id?ncById(id):null;if(id&&!n)return;ncEditId=n?.id||null;ncRec=n?byId(n.recordId):rec;fillLists();
+  const v=n||{date:rec?.date||today(),line:rec?.line||'',shift:rec?.shift||'',product:rec?.product||'',batch:rec?.batch||'',severity:'رئيسي',status:'مفتوح'};
+  NF.forEach(k=>$('#n_'+k).value=v[k]||'');
+  $('#ncT').textContent=n?'نقطة عدم مطابقة '+(n.code||''):'نقطة عدم مطابقة جديدة';
+  const rc=ncRec;$('#ncSrc').innerHTML=rc?`<span class="mut">من النموذج:</span> <b>${esc(rc.formType)}</b> <span class="code">${esc(rc.code)}</span> <button class="sb" id="nOpenRec">فتح النموذج</button>`:'<span class="mut">غير مربوطة بنموذج</span>';
+  $('#ncHist').innerHTML=histHtml(n?.history);$('#nDel').style.display=n?'':'none';$('#nClose').style.display=n&&n.status!=='مغلق'?'':'none';$('#nSvSt').textContent='';
+  $('#dNc').showModal();nameOf('#ncHist [data-u]');
+}
+$('#ncSrc').onclick=e=>{if(e.target.id==='nOpenRec'&&ncRec){$('#dNc').close();openView(ncRec.id)}};
+async function saveNcUI(close){
+  if(!db)return toast('الحفظ غير متاح.');
+  const f={};NF.forEach(k=>f[k]=$('#n_'+k).value.trim());
+  if(!f.point){$('#nSvSt').textContent='اكتب البند غير المطابق.';return}
+  if(close){f.status='مغلق';if(!f.closedAt)f.closedAt=today()}
+  if(f.status==='مغلق'&&!f.closedAt)f.closedAt=today();if(f.status!=='مغلق')f.closedAt='';
+  try{
+    if(ncEditId){const n=ncById(ncEditId);const ch={};NF.forEach(k=>{if(f[k]!==(n[k]||''))ch[k]=f[k]});if(Object.keys(ch).length)await saveNc(n,ch,close?'إغلاق':'تعديل')}
+    else await createNc(ncRec||{id:'',code:''},f);
+    learn(f);$('#dNc').close();toast(close?'اتقفلت النقطة.':'اتحفظت النقطة.');
+  }catch{$('#nSvSt').textContent='الحفظ فشل — تأكد من الصلاحيات.'}
+}
+$('#nSave').onclick=()=>saveNcUI(false);$('#nClose').onclick=()=>saveNcUI(true);
+$('#nDel').onclick=async()=>{const n=ncById(ncEditId);if(!n||!await ask(`حذف النقطة ${n.code}؟`))return;try{await saveNc(n,{deleted:true},'حذف');$('#dNc').close();toast('اتحذفت النقطة.')}catch{toast('الحذف فشل.')}};
+
+/* ---------- NC register ---------- */
+function renderNc(){
+  if(!loaded)return;
+  const list=ncFiltered().filter(n=>!nfilt.openOnly||n.status!=='مغلق');
+  const act=[nfilt.q&&'بحث: '+nfilt.q,nfilt.status,nfilt.openOnly&&'المفتوحة',nfilt.category,nfilt.severity,nfilt.line,nfilt.product,nfilt.owner,nfilt.recordId&&'نموذج '+nfilt.recordId,nfilt.from&&'من '+nfilt.from,nfilt.to&&'إلى '+nfilt.to,nfilt.late&&'المتأخرة'].filter(Boolean);
+  $('#ncnt').innerHTML=`<span>${list.length} نقطة · ${list.filter(n=>n.status!=='مغلق').length} مفتوحة · ${list.filter(isLate).length} متأخرة</span>`+act.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
+  const miss=records.filter(r=>!r.deleted&&r.status==='غير مطابق'&&!ncOf(r.id).length).length;
+  const nn=$('#nNote');nn.style.display=miss?'flex':'none';nn.innerHTML=miss?`<span>فيه ${miss} نموذج حالته «غير مطابق» ومفيش عليه نقاط مسجلة.</span><button id="nMiss">اعرضهم</button>`:'';
+  const H=['الكود','التاريخ','النموذج','الخط','المنتج / التشغيلة','البند','التصنيف','الخطورة','القراءة / الحد','المسؤول','الموعد','الحالة','أيام'];
+  $('#nTb').innerHTML=list.length?`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${list.slice(0,400).map(n=>{const c=(l,v,cls='')=>`<td data-l="${l}" class="${cls}">${v}</td>`;
+    return `<tr data-nc="${esc(n.id)}">${c(H[0],esc(n.code),'nw code')}${c(H[1],esc(n.date),'nw')}${c(H[2],esc(n.recordCode||'—'),'nw')}${c(H[3],esc(n.line))}${c(H[4],esc(n.product)+(n.batch?' · '+esc(n.batch):''))}${c(H[5],'<b>'+esc(n.point)+'</b>')}${c(H[6],esc(n.category))}${c(H[7],`<span class="pill v-${esc(n.severity)}">${esc(n.severity)}</span>`)}${c(H[8],esc(n.value)+(n.limit?' / '+esc(n.limit):''))}${c(H[9],esc(n.owner))}${c(H[10],esc(n.due)+(isLate(n)?' <span class="lt">متأخرة</span>':''),'nw')}${c(H[11],`<span class="pill ${stCls(n.status)}">${esc(n.status)}</span>`)}${c(H[12],openDays(n),'n')}</tr>`}).join('')}</tbody>`:'';
+  $('#nState').style.display=list.length?'none':'block';
+  $('#nState').innerHTML=ncs.length?'<b>مفيش نتائج</b>غيّر الفلاتر أو كلمة البحث.':'<b>مفيش نقاط عدم مطابقة لسه</b>النقاط بتتسجل من نموذج الجودة: الذكاء الاصطناعي بيطلعها من الصورة، أو تضيفها بإيدك.';
+}
+$('#nNote').onclick=e=>{if(e.target.id==='nMiss')setUI({noNc:true})};
+$('#nTb').onclick=e=>{const id=e.target.closest('tr[data-nc]')?.dataset.nc;if(id)openNc(id)};
+function readNcUI(){nfilt={q:$('#nq').value.trim(),status:$('#nSt').value,category:$('#nCat').value,severity:$('#nSev').value,line:$('#nLn').value,from:$('#nFrom').value,to:$('#nTo').value,late:$('#nLate').checked};renderNc()}
+['#nq','#nSt','#nCat','#nSev','#nLn','#nFrom','#nTo','#nLate'].forEach(s=>$(s).addEventListener(s==='#nq'?'input':'change',readNcUI));
+function setNcUI(f){$('#nq').value=f.q||'';$('#nSt').value=f.status||'';$('#nCat').value=f.category||'';$('#nSev').value=f.severity||'';$('#nLn').value=f.line||'';$('#nFrom').value=f.from||'';$('#nTo').value=f.to||'';$('#nLate').checked=!!f.late;nfilt=f;go('nc')}
+$('#nClr').onclick=()=>setNcUI({});
+
+/* ---------- analysis ---------- */
+const aF=()=>({from:$('#aFrom').value,to:$('#aTo').value,line:$('#aLn').value,product:$('#aPr').value});
+['#aFrom','#aTo','#aLn','#aPr'].forEach(s=>$(s).addEventListener('change',renderAn));
+$('#aClr').onclick=()=>{['#aFrom','#aTo','#aLn','#aPr'].forEach(s=>$(s).value='');renderAn()};
+const countBy=(list,fn)=>{const c={};for(const x of list){const k=fn(x)||'غير محدد';c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+function anStats(){
+  const f=aF(),list=liveNcs().filter(n=>inR(n.date,f)&&eqf(n.line,f.line)&&eqf(n.product,f.product));
+  const recs=records.filter(r=>!r.deleted&&inR(r.date,f)&&eqf(r.line,f.line)&&eqf(r.product,f.product));
+  const closed=list.filter(n=>n.status==='مغلق'),open=list.filter(n=>n.status!=='مغلق');
+  const avg=closed.length?Math.round(closed.reduce((s,n)=>s+openDays(n),0)/closed.length*10)/10:null;
+  let end=f.to||today(),start=f.from;
+  if(!start){const d=new Date(end+'T00:00');d.setMonth(d.getMonth()-11);start=ymd(d)}
+  const months=[];for(let d=new Date(start.slice(0,7)+'-01T00:00');ymd(d).slice(0,7)<=end.slice(0,7)&&months.length<36;d.setMonth(d.getMonth()+1))months.push(ymd(d).slice(0,7));
+  const byM={};list.forEach(n=>{const m=(n.date||'').slice(0,7);byM[m]=(byM[m]||0)+1});
+  const age=[['0–7 أيام',0,7],['8–30 يوم',8,30],['31–60 يوم',31,60],['أكتر من 60 يوم',61,1e9]].map(([l,a,b])=>[l,open.filter(n=>{const d=openDays(n);return d>=a&&d<=b}).length]);
+  return{f,list,recs,open,closed,late:list.filter(isLate),avg,months,byM,
+    ncForms:recs.filter(r=>r.status==='غير مطابق').length,
+    byCat:countBy(list,n=>n.category),byLine:countBy(list,n=>n.line),byProd:countBy(list,n=>n.product).slice(0,10),byShift:countBy(list,n=>n.shift),
+    bySev:SEV.map(s=>[s,list.filter(n=>n.severity===s).length]),age};
+}
+const SEVC={'حرج':'var(--nc)','رئيسي':'var(--rv)','بسيط':'var(--mut)'};
+function hrows(el,rows,{pareto,color}={}){
+  const total=rows.reduce((s,r)=>s+r[1],0);
+  if(!total){el.innerHTML='<p class="mut">مفيش بيانات في الفترة دي.</p>';return}
+  const max=Math.max(...rows.map(r=>r[1]));let cum=0,cut=false;
+  el.innerHTML=rows.map(([k,v],i)=>{cum+=v;const pc=Math.round(cum/total*100);let sep='';
+    if(pareto&&!cut&&pc>=80&&i<rows.length-1){cut=true;sep=`<div class="p80">${i+1} من ${rows.length} تصنيفات = ${pc}% من النقاط</div>`}
+    return `<div class="hr" title="${esc(k)}: ${v}"><span class="hl">${esc(k)}</span><span class="hb"><i style="width:${(v/max*100).toFixed(1)}%;${color?`background:${color(k)}`:''}"></i></span><span class="hv">${v}${pareto?` <small>${pc}%</small>`:''}</span></div>${sep}`}).join('');
+}
+function renderAn(){
+  if(!loaded)return;
+  const s=anStats(),n=s.list.length;
+  $('#aSub').textContent=`${s.f.from||'من البداية'} → ${s.f.to||'النهارده'}${s.f.line?' · '+s.f.line:''}${s.f.product?' · '+s.f.product:''} · ${s.recs.length} نموذج`;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  $('#aK').innerHTML=[[n,'إجمالي النقاط',''],[s.open.length,'مفتوحة',''],[s.late.length,'متأخرة عن موعدها',s.late.length?'bad':''],[pct(s.closed.length,n),'نسبة الإغلاق',''],[s.avg??'—','متوسط أيام الإغلاق',''],[pct(s.ncForms,s.recs.length),'نسبة النماذج غير المطابقة',''],[s.bySev[0][1],'نقاط حرجة',s.bySev[0][1]?'bad':'']]
+    .map(([v,l,c])=>`<div class="kt ${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const mx=Math.max(1,...s.months.map(m=>s.byM[m]||0)),last=s.months.length-1;
+  $('#aTr').innerHTML=s.months.map((m,i)=>{const v=s.byM[m]||0;return `<div class="cl" title="${m}: ${v} نقطة"><span class="cv">${v&&(v===mx||i===last)?v:''}</span><span class="cw"><span class="cb" style="height:${(v/mx*100).toFixed(1)}%"></span></span><span class="cm">${m.slice(5)}/${m.slice(2,4)}</span></div>`}).join('');
+  hrows($('#aPa'),s.byCat,{pareto:true});hrows($('#aLnC'),s.byLine);hrows($('#aPrC'),s.byProd);hrows($('#aShC'),s.byShift);
+  hrows($('#aSvC'),s.bySev,{color:k=>SEVC[k]});hrows($('#aAg'),s.age);
+}
+let aCtl=null;
+$('#aAi').onclick=async()=>{
+  if(!sample)return toast('الذكاء الاصطناعي غير متاح في العرض ده.');
+  if(aCtl){aCtl.abort();return}
+  const s=anStats();if(!s.list.length)return toast('مفيش نقاط في الفترة دي للتحليل.');
+  const data={period:[s.f.from||'البداية',s.f.to||today()],line:s.f.line||'الكل',product:s.f.product||'الكل',forms:s.recs.length,ncForms:s.ncForms,ncPoints:s.list.length,open:s.open.length,late:s.late.length,closed:s.closed.length,avgCloseDays:s.avg,monthly:s.months.map(m=>[m,s.byM[m]||0]),byCategory:s.byCat,byLine:s.byLine,byProduct:s.byProd,byShift:s.byShift,bySeverity:s.bySev,openAging:s.age,
+    samplePoints:s.list.slice(0,60).map(n=>({date:n.date,line:n.line,product:n.product,point:n.point,category:n.category,severity:n.severity,value:n.value,limit:n.limit,status:n.status,capa:(n.capa||'').slice(0,80)}))};
+  const p=`أنت محلل جودة وسلامة غذاء في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). دي إحصائيات نقاط عدم المطابقة من نماذج الجودة على خطوط الإنتاج (JSON):
+${JSON.stringify(data)}
+اكتب تحليل مختصر وعملي بالعربي المصري، من غير Markdown تقيل (عناوين قصيرة وسطور تبدأ بـ "-"):
+1) الخلاصة في سطرين.
+2) أهم الملاحظات: باريتو (التصنيفات اللي بتمثل 80%)، الاتجاه الشهري (زيادة/نقصان)، أي خط أو منتج أو وردية مميزين، النقاط الحرجة والمتأخرة.
+3) أسباب جذرية محتملة تستاهل تتحقق (وقول إنها احتمالات).
+4) توصيات وإجراءات تصحيحية ووقائية محددة بالأولوية.
+5) مؤشرات تتابعها الشهر الجاي.
+اعتمد على الأرقام دي بس ومتخترعش أرقام.`;
+  const box=$('#aAiBox'),t=$('#aAiT');box.hidden=false;t.textContent='بيحلل البيانات…';$('#aAi').textContent='إيقاف';aCtl=new AbortController();
+  try{const r=await sample(p,{signal:aCtl.signal,cache:false,onText:({text})=>t.textContent=text});t.textContent=r.text+(r.truncated?'\n…(اتقطع)':'')}
+  catch(e){t.textContent=e?.code==='cancelled'?(e.text||'اتوقف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
+  finally{aCtl=null;$('#aAi').textContent='تحليل وتوصيات بالذكاء الاصطناعي'}
+};
+
+/* ---------- settings ---------- */
+$('#bSet').onclick=()=>{$('#lists').innerHTML=Object.entries(LISTS).map(([k,l])=>`<label>${l}<textarea id="L_${k}">${esc((settings[k]||[]).join('\n'))}</textarea></label>`).join('');$('#dSet').showModal()};
+$('#bSaveSet').onclick=async()=>{if(!db)return toast('الحفظ غير متاح.');const s={};Object.keys(LISTS).forEach(k=>s[k]=[...new Set($('#L_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean))]);
+  try{await db.doc('settings/main').set(s);settings=s;fillLists();renderAll();$('#dSet').close();toast('اتحفظت القوائم.')}catch{toast('الحفظ فشل — القوائم لرئيس القسم بس.')}};
+
+/* ---------- export ---------- */
+const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+async function saveCsv(name,rows){
+  if(!dl)return toast('التنزيل غير متاح في العرض ده.');
+  const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+  try{await dl.save({filename:name,data:new Blob([csv],{type:'text/csv;charset=utf-8'})})}
+  catch{try{await dl.save({filename:name,data:csv})}catch{toast('التنزيل اتلغى أو مش متاح.')}}
+}
+$('#bCsv').onclick=async()=>{const l=filtered();if(!l.length)return toast('مفيش بيانات للتصدير.');const c=['code','date','shift','line','formType','product','batch','inspector','status','notes'];
+  const ids=[...new Set(l.flatMap(r=>[r.submittedBy,approvals[r.id]?.by]).filter(Boolean))];
+  const ps=user&&ids.length?await user.profiles(ids).catch(()=>({})):{};const nm=id=>id?(ps?.[id]?.name||''):'';
+  saveCsv('quality-archive-'+today()+'.csv',[[...c.map(k=>k==='code'?'الكود':LBL[k]),'عدد الصفحات','نقاط عدم المطابقة','مرحلة الاعتماد','أرسله','وقت الإرسال','قرار رئيس القسم بواسطة','وقت القرار','ملاحظة الاعتماد'],...l.map(r=>{const a=approvals[r.id],cur=a&&a.forSubmit===r.submittedAt;return[...c.map(k=>r[k]),(r.files||[]).length,ncOf(r.id).length,wfOf(r),nm(r.submittedBy),fmtT(r.submittedAt),cur?nm(a.by):'',cur?fmtT(a.at):'',cur?a.comment:'']})])};
+$('#nCsv').onclick=()=>{const l=ncFiltered();if(!l.length)return toast('مفيش بيانات للتصدير.');const c=['date','line','shift','product','batch','point','category','severity','value','limit','qty','correction','capa','owner','due','status','closedAt','verification'];
+  saveCsv('nc-register-'+today()+'.csv',[['الكود','كود النموذج','نوع النموذج',...c.map(k=>LBL[k]),'أيام مفتوحة','متأخرة'],...l.map(n=>[n.code,n.recordCode,n.formType,...c.map(k=>n[k]),openDays(n),isLate(n)?'نعم':''])])};
+
+/* ---------- AI assistant ---------- */
+const brief=r=>({id:r.id,code:r.code,date:r.date,shift:r.shift,line:r.line,formType:r.formType,product:r.product,batch:r.batch,inspector:r.inspector,status:r.status,notes:(r.notes||'').slice(0,140),pages:(r.files||[]).length,ncPoints:ncOf(r.id).length,approval:wfOf(r),approvalComment:(approvals[r.id]?.forSubmit===r.submittedAt&&approvals[r.id]?.comment)||'',deleted:!!r.deleted});
+const nbrief=n=>({id:n.id,code:n.code,recordCode:n.recordCode,date:n.date,line:n.line,shift:n.shift,product:n.product,batch:n.batch,point:n.point,category:n.category,severity:n.severity,value:n.value,limit:n.limit,owner:n.owner,due:n.due,status:n.status,late:isLate(n),openDays:openDays(n)});
+const S=v=>v==null?'':String(v);
+const toFilt=i=>({q:S(i.query),formType:S(i.formType),line:S(i.line),shift:S(i.shift),status:STATUSES.includes(i.status)?i.status:'',wf:WF.includes(i.approval)?i.approval:'',product:S(i.product),batch:S(i.batch),inspector:S(i.inspector),from:S(i.dateFrom),to:S(i.dateTo),deleted:!!i.deleted,loose:true});
+const toNFilt=i=>({q:S(i.query),status:NST.includes(i.status)?i.status:'',category:S(i.category),severity:SEV.includes(i.severity)?i.severity:'',line:S(i.line),product:S(i.product),owner:S(i.owner),recordId:S(i.record),from:S(i.dateFrom),to:S(i.dateTo),late:!!i.late,openOnly:!!i.openOnly,loose:true});
+const FP={query:{type:'string',description:'كلمات بحث حرة في كل الحقول ونص النموذج'},formType:{type:'string'},line:{type:'string'},shift:{type:'string'},status:{type:'string',enum:STATUSES},approval:{type:'string',enum:WF,description:'مرحلة الاعتماد'},product:{type:'string'},batch:{type:'string'},inspector:{type:'string',description:'مهندس الفحص'},dateFrom:{type:'string',description:'YYYY-MM-DD'},dateTo:{type:'string',description:'YYYY-MM-DD'},deleted:{type:'boolean'}};
+const NP={query:{type:'string'},status:{type:'string',enum:NST},openOnly:{type:'boolean',description:'المفتوحة وقيد التنفيذ'},category:{type:'string'},severity:{type:'string',enum:SEV},line:{type:'string'},product:{type:'string'},owner:{type:'string'},record:{type:'string',description:'id أو كود النموذج'},dateFrom:{type:'string'},dateTo:{type:'string'},late:{type:'boolean',description:'المتأخرة عن موعد الإغلاق بس'}};
+const cst=t=>$('#cst').textContent=t;
+const TOOLS=[
+ {name:'search_records',description:'يبحث في أرشيف نماذج الجودة. يرجع العدد وأول 40 نتيجة مختصرة. show=true يعرض النتائج في شاشة الأرشيف قدام المستخدم.',inputSchema:{type:'object',properties:{...FP,show:{type:'boolean'}}},
+  execute(i){cst('بيدوّر في الأرشيف…');const f=toFilt(i),l=filtered(f);if(i.show){setUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,40).map(brief)}}},
+ {name:'search_ncs',description:'يبحث في سجل نقاط عدم المطابقة. يرجع العدد وأول 50 نقطة مختصرة. show=true يعرضها في شاشة سجل عدم المطابقة.',inputSchema:{type:'object',properties:{...NP,show:{type:'boolean'}}},
+  execute(i){cst('بيدوّر في سجل عدم المطابقة…');const f=toNFilt(i),l=ncFiltered(f).filter(n=>!f.openOnly||n.status!=='مغلق');if(i.show){setNcUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,50).map(nbrief)}}},
+ {name:'get_item',description:'يرجع كل بيانات نموذج (بالكود QF- أو id) أو نقطة عدم مطابقة (بالكود NC- أو id)، بما فيها النص المستخرج وسجل التعديلات.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute(i){const r=byId(i.id);if(r)return{type:'form',...brief(r),notes:r.notes,text:(r.text||'').slice(0,4000),ncs:ncOf(r.id).map(nbrief)};const n=ncById(i.id);if(n)return{type:'nc',...nbrief(n),qty:n.qty,correction:n.correction,capa:n.capa,closedAt:n.closedAt,verification:n.verification,history:(n.history||[]).slice(-8).map(h=>({at:new Date(h.at).toISOString(),act:h.act,fields:h.fields}))};throw new Error('مش موجود')}},
+ {name:'update_records',description:'يعدّل حقول نموذج أو أكتر: formType, line, shift, date (YYYY-MM-DD), product, batch, inspector, status (مطابق/غير مطابق/تحت المراجعة), notes, text. أكتر من 3 نماذج بيحتاج موافقة المستخدم.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},changes:{type:'object'}},required:['ids','changes']},
+  async execute(i){const ch={};for(const k of FIELDS)if(i.changes&&i.changes[k]!=null)ch[k]=S(i.changes[k]).trim();
+   if(!Object.keys(ch).length)throw new Error('مفيش حقول صالحة');if(ch.status&&!STATUSES.includes(ch.status))throw new Error('الحالة لازم: '+STATUSES.join(' / '));if(ch.date&&!/^\d{4}-\d{2}-\d{2}$/.test(ch.date))throw new Error('التاريخ YYYY-MM-DD');
+   const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('مش موجود: '+miss.join(', '));
+   const lk=rs.filter(locked);if(lk.length)throw new Error('معتمد ومقفول (التعديل لرئيس القسم بس): '+lk.map(r=>r.code).join(', '));
+   if(rs.length>3&&!await ask(`المساعد عايز يعدّل ${rs.length} نماذج:\n${Object.entries(ch).map(([k,v])=>LBL[k]+' ← '+v).join('\n')}\nموافق؟`))return'المستخدم رفض';
+   cst('بيحفظ…');for(const r of rs){const c={...ch};let act='تعديل';if(wfOf(r)==='معتمد'){c.submittedAt=Date.now();c.submittedBy=me;act='تعديل بعد الاعتماد (يحتاج اعتماد جديد)'}await saveRec(r,c,act,true)}learn(ch);return{updated:rs.map(r=>r.code)}}},
+ {name:'workflow',description:'مسار الاعتماد: action=submit يبعت النماذج لرئيس القسم (مرحلة مهندس الفحص)، approve يعتمدها، return يرجّعها للمهندس مع comment إجباري. approve/return لرئيس القسم بس وبيطلب تأكيد المستخدم دايماً.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['submit','approve','return']},ids:{type:'array',items:{type:'string'}},comment:{type:'string'}},required:['action','ids']},
+  async execute(i){const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('مش موجود: '+miss.join(', '));
+   if(i.action==='submit'){if(rs.length>3&&!await ask(`المساعد عايز يبعت ${rs.length} نماذج للاعتماد. موافق؟`))return'المستخدم رفض';const out=[];for(const r of rs){try{const x=await submitRec(r,true);out.push({code:r.code,ok:x!=='already',note:x==='already'?'بانتظار الاعتماد أصلاً':''})}catch(e){out.push({code:r.code,error:e.message})}}return out}
+   if(!canApprove)throw new Error('الاعتماد والإرجاع لرئيس القسم بس.');
+   const ok=i.action==='approve',c=S(i.comment).trim();if(!ok&&!c)throw new Error('الإرجاع محتاج comment بالسبب');
+   if(!await ask(`${ok?'اعتماد':'إرجاع'} ${rs.length} نموذج باسمك:\n${rs.map(r=>r.code+' – '+(r.formType||'')).join('\n')}${c?'\nالملاحظة: '+c:''}\nموافق؟`))return'المستخدم رفض';
+   const out=[];cst('بيسجّل القرار…');for(const r of rs){try{await review(r,ok,c,true);out.push({code:r.code,ok:true})}catch(e){out.push({code:r.code,error:e.message})}}return out}},
+ {name:'save_ncs',description:'ينشئ أو يعدّل نقاط عدم مطابقة. لكل عنصر: id (للتعديل) أو record (كود النموذج للإنشاء)، و fields من: point, category, severity (حرج/رئيسي/بسيط), value, limit, qty, product, batch, line, shift, date, correction, capa, owner, due, status (مفتوح/قيد التنفيذ/مغلق), closedAt, verification. الإغلاق: status=مغلق. أكتر من 3 عناصر بيحتاج موافقة.',inputSchema:{type:'object',properties:{items:{type:'array',items:{type:'object',properties:{id:{type:'string'},record:{type:'string'},fields:{type:'object'}}}}},required:['items']},
+  async execute(i){const items=[].concat(i.items||[]);if(!items.length)throw new Error('مفيش عناصر');
+   if(items.length>3&&!await ask(`المساعد عايز يسجل/يعدّل ${items.length} نقاط عدم مطابقة. موافق؟`))return'المستخدم رفض';
+   const out=[];cst('بيحفظ نقاط عدم المطابقة…');
+   for(const it of items){const f={};for(const k of NF)if(it.fields&&it.fields[k]!=null)f[k]=S(it.fields[k]).trim();
+    if(f.severity&&!SEV.includes(f.severity))throw new Error('الخطورة: '+SEV.join(' / '));if(f.status&&!NST.includes(f.status))throw new Error('الحالة: '+NST.join(' / '));
+    if(f.status==='مغلق'&&!f.closedAt)f.closedAt=today();
+    if(it.id){const n=ncById(it.id);if(!n){out.push({id:it.id,error:'مش موجودة'});continue}await saveNc(n,f,f.status==='مغلق'?'إغلاق':'تعديل',true);out.push({updated:n.code})}
+    else{const r=byId(it.record);if(!r){out.push({record:it.record,error:'النموذج مش موجود'});continue}if(!f.point){out.push({error:'point مطلوب'});continue}const d=await createNc(r,f,true);out.push({created:d.point,record:r.code})}
+    await learn(f)}return out}},
+ {name:'delete_item',description:'يحذف نموذج (يتنقل للمحذوفات، restore=true يرجعه) أو نقطة عدم مطابقة. بيطلب موافقة المستخدم.',inputSchema:{type:'object',properties:{id:{type:'string'},restore:{type:'boolean'}},required:['id']},
+  async execute(i){const r=byId(i.id),n=r?null:ncById(i.id);const x=r||n;if(!x)throw new Error('مش موجود');
+   if(r&&locked(r))throw new Error('النموذج معتمد ومقفول؛ الحذف لرئيس القسم بس');
+   if(!i.restore&&!await ask(`المساعد عايز يحذف ${x.code}. موافق؟`))return'المستخدم رفض';
+   await (r?saveRec:saveNc)(x,{deleted:!i.restore},i.restore?'استرجاع':'حذف',true);return{ok:true,code:x.code}}},
+ {name:'update_lists',description:'يعدّل قوائم البرنامج: formTypes, lines, shifts, products, inspectors, ncCats (تصنيفات عدم المطابقة). add / remove / rename {from,to}.',inputSchema:{type:'object',properties:{list:{type:'string',enum:Object.keys(LISTS)},add:{type:'array',items:{type:'string'}},remove:{type:'array',items:{type:'string'}},rename:{type:'object',properties:{from:{type:'string'},to:{type:'string'}}}},required:['list']},
+  async execute(i){const k=i.list;if(!LISTS[k])throw new Error('قائمة غير معروفة');const s=structuredClone(settings);let a=s[k]||[];
+   if(i.rename?.from&&i.rename?.to)a=a.map(x=>x===i.rename.from?S(i.rename.to):x);
+   for(const x of i.remove||[])a=a.filter(y=>y!==x);for(const x of i.add||[])if(x&&!a.includes(S(x)))a.push(S(x));
+   s[k]=a;await db.doc('settings/main').set(s);settings=s;fillLists();return{list:k,items:a}}},
+ {name:'stats',description:'إحصائيات مجمعة. target=forms (النماذج) أو ncs (نقاط عدم المطابقة). groupBy: formType, line, shift, status, inspector, product, month، ولـ ncs كمان: category, severity, owner. نفس فلاتر البحث.',inputSchema:{type:'object',properties:{target:{type:'string',enum:['forms','ncs']},groupBy:{type:'string'},...FP,...NP,status:{type:'string',description:'forms: مطابق/غير مطابق/تحت المراجعة — ncs: مفتوح/قيد التنفيذ/مغلق'}},required:['target','groupBy']},
+  execute(i){const l=i.target==='ncs'?ncFiltered(toNFilt(i)).filter(n=>!i.openOnly||n.status!=='مغلق'):filtered(toFilt(i));const g=i.groupBy;
+   return{total:l.length,groups:countBy(l,x=>g==='month'?(x.date||'').slice(0,7):x[g])}}},
+ {name:'open_item',description:'يفتح نموذج أو نقطة عدم مطابقة على الشاشة بالتفاصيل، أو يفتح صفحة التحليل الإحصائي لو id=analysis.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute(i){if(i.id==='analysis'){closeChat();go('analysis');return{opened:'analysis'}}const r=byId(i.id);if(r){closeChat();openView(r.id);return{opened:r.code}}const n=ncById(i.id);if(n){closeChat();openNc(n.id);return{opened:n.code}}throw new Error('مش موجود')}}
+];
+function rules(){
+  const live=records.filter(r=>!r.deleted),ln=liveNcs();
+  return `أنت "المساعد الذكي" داخل برنامج أرشيف نماذج وتقارير الجودة لخطوط الإنتاج في مصنع إسماعيلية فروزن فودز. اليوم ${today()}.
+مسار الاعتماد: مهندس الفحص يسجّل النموذج ويبعته (submit) ← رئيس القسم يراجعه ويعتمده أو يرجّعه بملاحظة. المراحل: ${WF.join(' / ')}. النموذج المعتمد مقفول للتعديل إلا لرئيس القسم، وأي تعديل بعد الاعتماد يرجّعه بانتظار الاعتماد. المستخدم الحالي: ${canApprove?'رئيس قسم (يقدر يعتمد)':'مهندس فحص (مايقدرش يعتمد)'}. الاعتماد قرار شخصي: متعتمدش غير لما المستخدم يطلب صراحة.
+بانتظار الاعتماد حالياً: ${records.filter(r=>!r.deleted&&wfOf(r)==='بانتظار الاعتماد').length}، مرتجعة: ${records.filter(r=>!r.deleted&&wfOf(r)==='مرتجع للتعديل').length}.
+البرنامج فيه: أرشيف النماذج (كود QF-)، وسجل نقاط عدم المطابقة (كود NC-) كل نقطة مربوطة بنموذج ولها متابعة (مفتوح/قيد التنفيذ/مغلق) ومسؤول وموعد إغلاق وإجراء فوري وإجراء تصحيحي CAPA، وصفحة تحليل إحصائي.
+- رد بالعربي المصري باختصار ووضوح، ومن غير Markdown تقيل.
+- استخدم الأدوات للبحث والإحصاء والتعديل؛ متخترعش بيانات أبداً. اذكر الأكواد لما تشير لسجل.
+- لو المستخدم طلب يشوف نتائج ("هات/اعرض/طلعلي") استخدم show=true.
+- التعديلات بتتحفظ فوراً ومتسجلة في سجل التعديلات. الحذف بعد موافقة المستخدم.
+- للتحليل: اعمل stats على ncs (category, line, product, month, severity) واطلع بملاحظات وتوصيات عملية.
+- لو الطلب تغيير في تصميم البرنامج نفسه أو خاصية جديدة مش موجودة، وضّح إن ده بيتطلب من مسؤول البرنامج، واقترح صياغة للطلب.
+القوائم: أنواع النماذج: ${settings.formTypes.join('، ')} | الخطوط: ${settings.lines.join('، ')} | الورديات: ${settings.shifts.join('، ')} | المنتجات: ${settings.products.join('، ')||'—'} | المفتشين: ${settings.inspectors.join('، ')||'—'} | تصنيفات عدم المطابقة: ${settings.ncCats.join('، ')}
+الأرشيف: ${live.length} نموذج. عدم المطابقة: ${ln.length} نقطة، منها ${ln.filter(n=>n.status!=='مغلق').length} مفتوحة و${ln.filter(isLate).length} متأخرة.${lim&&!lim.tools?'\nالأدوات مش متاحة في العرض ده؛ جاوب بس من البيانات دي:\n'+JSON.stringify({forms:filtered({q:''}).slice(0,100).map(brief),ncs:ln.slice(0,100).map(nbrief)}):''}`;
+}
+let turns=[],ctl=null;
+const log=$('#log');
+function bubble(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
+async function send(txt){
+  txt=String(txt||'').trim();if(!txt||ctl)return;
+  if(!sample){bubble('sys','المساعد الذكي غير متاح في العرض ده.');return}
+  bubble('user',txt);turns.push({role:'user',content:txt});
+  const b=bubble('ai wait','بيفكر…');ctl=new AbortController();$('#cSend').textContent='إيقاف';
+  try{
+    const o={cache:false,signal:ctl.signal,onText:({text})=>{b.classList.remove('wait');b.textContent=text;log.scrollTop=log.scrollHeight}};
+    if(lim?.tools){o.tools=TOOLS.slice(0,lim.tools.maxCount||TOOLS.length);delete o.cache}
+    const {text,truncated}=await sample([{role:'user',content:rules()},...turns.slice(-12)],o);
+    b.classList.remove('wait');b.textContent=text+(truncated?'\n…(الرد اتقطع)':'');turns.push({role:'assistant',content:text});
+  }catch(e){b.classList.remove('wait');b.textContent=e?.code==='cancelled'?(e.text||'اتوقف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
+  finally{ctl=null;cst('');$('#cSend').textContent='إرسال';log.scrollTop=log.scrollHeight}
+}
+function openChat(){$('#chat').classList.add('open');$('#fab').style.display='none';setTimeout(()=>$('#cIn').focus(),50)}
+function closeChat(){$('#chat').classList.remove('open');if(sample)$('#fab').style.display='flex'}
+$('#fab').onclick=openChat;$('#cX').onclick=closeChat;
+$('#cNew').onclick=()=>{ctl?.abort();turns=[];log.innerHTML='<div class="msg sys">محادثة جديدة. اطلب أي حاجة.</div>'};
+$('#cf').onsubmit=e=>{e.preventDefault();if(ctl){ctl.abort();return}const v=$('#cIn').value;$('#cIn').value='';send(v)};
+$('#cIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cf').requestSubmit()}};
+const SUG=['اعرض النماذج اللي بانتظار الاعتماد','اعرض النقاط المفتوحة المتأخرة','إيه أكتر 3 تصنيفات عدم مطابقة الشهر ده؟','حلّل عدم المطابقة على خط 1 واديني توصيات','اعرض نماذج عدم المطابقة الشهر ده','اقفل النقطة … والإجراء: …'];
+$('#sug').innerHTML=SUG.map(s=>`<button type="button">${esc(s)}</button>`).join('');
+$('#sug').onclick=e=>{const t=e.target.closest('button')?.textContent;if(!t)return;if(t.includes('…')){$('#cIn').value=t;$('#cIn').focus()}else send(t)};
+
+/* ---------- start ---------- */
+fillLists();route();kpis();
+const tmo=setTimeout(()=>{if(!loaded){$('#state').innerHTML='<b>الأرشيف لسه بيحمّل…</b>لو فضل كده، اتأكد إن النت شغال وحدّث الصفحة.'}},10000);
+let got={r:0,n:0};
+const ready=()=>{if(got.r&&got.n){loaded=true;clearTimeout(tmo)}fillLists();renderAll();if(viewId&&$('#dView').open)openView(viewId)};
+use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=>{$(s).style.display='block';$(s).innerHTML='<b>مقدرناش ندخلك على البرنامج</b>'+esc(window.platformError||'اتأكد إنك مسجل دخول بإيميل الشركة، وحدّث الصفحة.')});return}
+  db.collection('records').onSnapshot(s=>{got.r=1;records=s.docs.map(x=>({...x.data(),id:x.id}));ready()},()=>{clearTimeout(tmo);$('#state').innerHTML='<b>تعذر تحميل الأرشيف</b>اتأكد من صلاحية الوصول للبرنامج.'});
+  db.collection('ncs').onSnapshot(s=>{got.n=1;ncs=s.docs.map(x=>({...x.data(),id:x.id}));ready()},()=>{got.n=1;ready()});
+  db.collection('approvals').onSnapshot(s=>{approvals=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));ready()},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){settings={...structuredClone(DEF),...s.data()};fillLists();renderAll()}},()=>{});
+});
+use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent='صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
+use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);
+  $('#role').textContent='صلاحيتك: '+({admin:'مدير البرنامج (اعتماد)',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'}[rl]||'مهندس فحص');ready()});
+use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none'}});
+use('downloads').then(d=>dl=d);
+}
+</script>
+<script src="admin.js"></script>
+</body>
+</html>

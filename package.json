@@ -1,0 +1,16 @@
+{
+  "name": "factory-prod-quality-archive",
+  "private": true,
+  "description": "أرشيف نماذج الجودة – خطوط الإنتاج (Firebase)",
+  "scripts": {
+    "build": "esbuild web/entry.ts --bundle --minify --format=iife --target=es2020 --outfile=public/platform.js",
+    "emulators": "npm run build && firebase emulators:start",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^16.0.1",
+    "typescript": "^7.1.2"
+  }
+}

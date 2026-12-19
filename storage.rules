@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// صور وملفات النماذج: القراءة لأي مستخدم مسجل ومفعّل، والرفع لمهندس الفحص ورئيس القسم والمدير.
+// الملف بعد رفعه مايتعدّلش ومايتمسحش من البرنامج.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function userPath() {
+      return /databases/(default)/documents/users/$(request.auth.token.email.lower());
+    }
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(userPath())
+        && firestore.get(userPath()).data.active == true;
+    }
+    function writer() {
+      return signedIn() && firestore.get(userPath()).data.role in ['admin', 'approver', 'inspector'];
+    }
+
+    match /files/{id} {
+      allow read: if signedIn();
+      allow create: if writer()
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|heic|heif|gif)|application/pdf');
+      allow update, delete: if false;
+    }
+  }
+}
