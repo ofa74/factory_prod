@@ -38,7 +38,10 @@ jobs:
 
       - name: Server settings
         run: |
-          echo "ADMIN_EMAILS=${{ vars.ADMIN_EMAILS }}" >> functions/.env
+          if [ -n "${{ vars.ADMIN_EMAILS }}" ]; then
+            sed -i '/^ADMIN_EMAILS=/d' functions/.env
+            echo "ADMIN_EMAILS=${{ vars.ADMIN_EMAILS }}" >> functions/.env
+          fi
           if [ -n "${{ vars.AI_MODEL }}" ]; then
             sed -i '/^AI_MODEL=/d' functions/.env
             echo "AI_MODEL=${{ vars.AI_MODEL }}" >> functions/.env

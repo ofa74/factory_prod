@@ -1,4 +1,4 @@
-/* شاشات المدير: «المستخدمين» و«سجل التعديلات» — بتظهر لمدير البرنامج بس */
+/* شاشات المدير: «المستخدمين» و«سجل التعديلات» — تظهر لمدير البرنامج فقط */
 (async () => {
   "use strict";
   while (!window.platform) await new Promise((r) => setTimeout(r, 60));
@@ -29,23 +29,23 @@
   q(".main").insertAdjacentHTML(
     "beforeend",
     `<section class="view band" id="v_users">
-  <div class="sec-h"><p>أي حد هيدخل البرنامج لازم يكون متسجل هنا بإيميله، ومعاه الصلاحية المناسبة.</p></div>
+  <div class="sec-h"><p>كل من يستخدم البرنامج يجب تسجيله هنا ببريده الإلكتروني مع الصلاحية المناسبة.</p></div>
   <div class="cardp">
     <h3>إضافة مستخدم</h3>
     <form id="uAdd" class="addu">
-      <label>الإيميل<input class="inp" id="uEm" type="email" required dir="ltr" placeholder="name@company.com"></label>
-      <label>الاسم<input class="inp" id="uNm" placeholder="الاسم اللي هيظهر في النماذج"></label>
+      <label>البريد الإلكتروني<input class="inp" id="uEm" type="email" required dir="ltr" placeholder="name@company.com"></label>
+      <label>الاسم<input class="inp" id="uNm" placeholder="الاسم الذي سيظهر في النماذج"></label>
       <label>الصلاحية<select class="inp" id="uRl">${roleOpts("inspector")}</select></label>
-      ${A.needsPassword ? '<label>كلمة السر<input class="inp" id="uPw" type="text" minlength="6" required autocomplete="off" dir="ltr"></label>' : ""}
+      ${A.needsPassword ? `<label>${A.passwordOptional ? "كلمة المرور (اتركها فارغة إن كان سيدخل بحساب Google)" : "كلمة المرور"}<input class="inp" id="uPw" type="text" minlength="6"${A.passwordOptional ? "" : " required"} autocomplete="off" dir="ltr"></label>` : ""}
       <button class="btn" type="submit">إضافة</button>
     </form>
     <p id="uMsg" class="mut" role="status" style="margin:8px 0 0;min-height:1.4em"></p>
-    <p class="mut" style="margin:0;font-size:13.5px">رئيس القسم بيعتمد ويعدّل القوائم. مهندس الفحص بيسجّل النماذج ويبعتها للاعتماد. «اطلاع فقط» بيتفرج بس.</p>
+    <p class="mut" style="margin:0;font-size:13.5px">يعتمد رئيس القسم النماذج ويعدّل القوائم. يسجّل مهندس الفحص النماذج ويرسلها للاعتماد. صلاحية «اطلاع فقط» للعرض دون تعديل.</p>
   </div>
   <div class="scroll" style="margin-bottom:16px"><table class="tb stack" id="uTb"></table></div>
   <div class="cardp">
     <h3>النسخة الاحتياطية</h3>
-    <p class="mut" style="margin:0 0 12px">ملف واحد فيه كل النماذج ونقاط عدم المطابقة والاعتمادات والقوائم والمستخدمين. نزّله مرة في الشهر على الأقل واحفظه على OneDrive أو Google Drive.</p>
+    <p class="mut" style="margin:0 0 12px">ملف واحد يضم جميع النماذج وحالات عدم المطابقة والاعتمادات والقوائم والمستخدمين. نزّله مرة شهريًا على الأقل واحفظه على OneDrive أو Google Drive.</p>
     <button class="btn sec" id="uExp" type="button">تنزيل نسخة احتياطية</button>
   </div>
   <div class="cardp" id="uUseBox">
@@ -55,12 +55,12 @@
 </section>
 <section class="view band" id="v_audit">
   <div class="sec-h">
-    <div><p>كل إضافة أو تعديل أو حذف في البرنامج، مين عمله وإمتى. السجل ده محدش يقدر يعدّله أو يمسحه.</p></div>
+    <div><p>كل إضافة أو تعديل أو حذف في البرنامج، ومن أجراه ومتى. لا يمكن لأحد تعديل هذا السجل أو حذفه.</p></div>
     <div class="row"><button class="sb" id="aRef" type="button">تحديث</button><button class="sb" id="aCsv" type="button">تصدير Excel (CSV)</button></div>
   </div>
   <div class="tools" style="padding:0 0 12px;border:0">
     <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <input id="aQ" type="search" placeholder="ابحث بالكود أو اسم المستخدم أو الإيميل…" aria-label="بحث في السجل"></div>
+      <input id="aQ" type="search" placeholder="ابحث بالكود أو اسم المستخدم أو البريد الإلكتروني…" aria-label="بحث في السجل"></div>
     <div class="fl">
       <select id="aCol" aria-label="القسم"><option value="">كل الأقسام</option><option value="records">النماذج</option><option value="ncs">عدم المطابقة</option><option value="approvals">الاعتمادات</option><option value="settings">القوائم</option><option value="users">المستخدمين</option></select>
       <select id="aAct" aria-label="العملية"><option value="">كل العمليات</option><option value="create">إضافة</option><option value="update">تعديل</option><option value="delete">حذف</option></select>
@@ -86,9 +86,9 @@
     $u("#uMsg").textContent = "جاري الحفظ…";
     try {
       await A.saveUser(u);
-      $u("#uMsg").textContent = `اتحفظ: ${u.email}`;
+      $u("#uMsg").textContent = `تم الحفظ: ${u.email}`;
     } catch (e) {
-      $u("#uMsg").textContent = "الحفظ فشل: " + (e.message || "");
+      $u("#uMsg").textContent = "فشل الحفظ: " + (e.message || "");
     }
     await loadUsers();
   }
@@ -97,14 +97,14 @@
       (a, b) => Number(b.active) - Number(a.active) || String(a.name).localeCompare(String(b.name), "ar"),
     );
     $u("#uTb").innerHTML =
-      `<thead><tr><th>الاسم</th><th>الإيميل</th><th>الصلاحية</th><th>نشط</th>${A.needsPassword ? "<th></th>" : ""}</tr></thead><tbody>` +
+      `<thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الصلاحية</th><th>نشط</th>${A.needsPassword ? "<th></th>" : ""}</tr></thead><tbody>` +
       users
         .map(
           (u) => `<tr data-e="${esc(u.email)}"${u.active ? "" : ' class="off"'} style="cursor:default">
           <td data-l="الاسم"><input class="inp" data-f="name" value="${esc(u.name)}" aria-label="الاسم"></td>
-          <td data-l="الإيميل"><span class="mono">${esc(u.email)}</span></td>
+          <td data-l="البريد الإلكتروني"><span class="mono">${esc(u.email)}</span></td>
           <td data-l="الصلاحية"><select class="inp" data-f="role" aria-label="الصلاحية">${roleOpts(u.role)}</select></td>
-          <td data-l="نشط"><input type="checkbox" data-f="active"${u.active ? " checked" : ""} aria-label="نشط" style="width:20px;height:20px"></td>${A.needsPassword ? '<td data-l=""><button class="sb" type="button" data-pw>تغيير كلمة السر</button></td>' : ""}</tr>`,
+          <td data-l="نشط"><input type="checkbox" data-f="active"${u.active ? " checked" : ""} aria-label="نشط" style="width:20px;height:20px"></td>${A.needsPassword ? '<td data-l=""><button class="sb" type="button" data-pw>تغيير كلمة المرور</button></td>' : ""}</tr>`,
         )
         .join("") +
       `</tbody>`;
@@ -114,13 +114,13 @@
         .sort((a, b) => String(b.month).localeCompare(String(a.month)) || b.requests - a.requests)
         .slice(0, 40);
       $u("#uUse").innerHTML = rows.length
-        ? `<div class="scroll"><table class="tb"><thead><tr><th>الشهر</th><th>المستخدم</th><th>الموديل</th><th class="n">طلبات</th><th class="n">توكنز داخلة</th><th class="n">توكنز طالعة</th></tr></thead><tbody>${rows
+        ? `<div class="scroll"><table class="tb"><thead><tr><th>الشهر</th><th>المستخدم</th><th>الموديل</th><th class="n">طلبات</th><th class="n">رموز مُدخلة</th><th class="n">رموز مُخرجة</th></tr></thead><tbody>${rows
             .map(
               (x) =>
                 `<tr style="cursor:default"><td>${esc(x.month)}</td><td class="mono">${esc(x.email)}</td><td class="mono">${esc(x.model)}</td><td class="n">${num(x.requests)}</td><td class="n">${num(x.input_tokens)}</td><td class="n">${num(x.output_tokens)}</td></tr>`,
             )
             .join("")}</tbody></table></div>`
-        : "<p style='margin:0'>مفيش استخدام للمساعد الذكي لسه.</p>";
+        : "<p style='margin:0'>لا يوجد استخدام للمساعد الذكي حتى الآن.</p>";
     } catch (e) {
       $u("#uUse").textContent = e.message;
     }
@@ -129,7 +129,7 @@
     const b = e.target.closest("[data-pw]");
     if (!b) return;
     const tr = b.closest("tr[data-e]");
-    const pw = prompt(`كلمة السر الجديدة لـ ${tr.dataset.e} (6 حروف أو أكتر):`);
+    const pw = prompt(`كلمة المرور الجديدة لـ ${tr.dataset.e} (6 أحرف على الأقل):`);
     if (!pw) return;
     saveUser({
       email: tr.dataset.e,
@@ -166,7 +166,7 @@
         data: new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }),
       });
     } catch (e) {
-      $u("#uMsg").textContent = "التنزيل فشل: " + (e.message || "");
+      $u("#uMsg").textContent = "فشل التنزيل: " + (e.message || "");
     } finally {
       $u("#uExp").disabled = false;
     }
@@ -220,21 +220,21 @@
       ? `<span class="chip">${num(list.length)} تعديل</span>${rows.length !== list.length ? `<span>من ${num(rows.length)}</span>` : ""}`
       : "";
     $a("#aTb").innerHTML = list.length
-      ? `<thead><tr><th>الوقت</th><th>المستخدم</th><th>القسم</th><th>العنصر</th><th>العملية</th><th>اللي اتغيّر</th></tr></thead><tbody>${list
+      ? `<thead><tr><th>الوقت</th><th>المستخدم</th><th>القسم</th><th>العنصر</th><th>العملية</th><th>ما تغيّر</th></tr></thead><tbody>${list
           .map((r) => {
             const a = actOf(r);
             const ch = (r.changed || []).map((k) => F[k] || k);
-            return `<tr data-i="${rows.indexOf(r)}"><td data-l="الوقت" class="nw">${esc(when(r.at))}</td><td data-l="المستخدم"><span class="mono">${esc(r.by)}</span></td><td data-l="القسم">${esc(COL[r.col] || r.col)}</td><td data-l="العنصر"><span class="mono">${esc(nameOf(r))}</span></td><td data-l="العملية"><span class="act ${a}">${esc(ACT[a])}</span>${r.act ? `<div class="chg">${esc(r.act)}</div>` : ""}</td><td data-l="اللي اتغيّر" class="chg">${esc(ch.slice(0, 6).join("، "))}${ch.length > 6 ? "…" : ""}</td></tr>`;
+            return `<tr data-i="${rows.indexOf(r)}"><td data-l="الوقت" class="nw">${esc(when(r.at))}</td><td data-l="المستخدم"><span class="mono">${esc(r.by)}</span></td><td data-l="القسم">${esc(COL[r.col] || r.col)}</td><td data-l="العنصر"><span class="mono">${esc(nameOf(r))}</span></td><td data-l="العملية"><span class="act ${a}">${esc(ACT[a])}</span>${r.act ? `<div class="chg">${esc(r.act)}</div>` : ""}</td><td data-l="ما تغيّر" class="chg">${esc(ch.slice(0, 6).join("، "))}${ch.length > 6 ? "…" : ""}</td></tr>`;
           })
           .join("")}</tbody>`
       : "";
     $a("#aSt").innerHTML = list.length
       ? ""
       : rows.length
-        ? "<b>مفيش تعديلات بالفلاتر دي</b>غيّر الفلاتر أو اضغط «عرض أقدم»."
+        ? "<b>لا توجد تعديلات مطابقة للمرشحات</b>غيّر المرشحات أو اضغط «عرض أقدم»."
         : window.platform.mode === "lite"
-          ? "<b>السجل مش متاح في النسخة المجانية</b>سجل التعديلات بيتكتب على السيرفر، وده محتاج خطة Blaze."
-          : "<b>السجل فاضي لسه</b>أول ما حد يضيف أو يعدّل حاجة هتظهر هنا.";
+          ? "<b>السجل غير متاح في النسخة المجانية</b>يُكتب سجل التعديلات على الخادم، وهذا يتطلب خطة Blaze."
+          : "<b>السجل فارغ حتى الآن</b>ستظهر هنا أول إضافة أو تعديل يُجرى في البرنامج.";
     $a("#aMore").hidden = !more;
   }
   async function loadAudit(reset) {
@@ -247,7 +247,7 @@
       loaded = true;
       render();
     } catch (e) {
-      $a("#aSt").innerHTML = "<b>مقدرناش نحمّل السجل</b>" + esc(e.message || "");
+      $a("#aSt").innerHTML = "<b>تعذّر تحميل السجل</b>" + esc(e.message || "");
     }
   }
   ["#aQ", "#aCol", "#aAct", "#aF", "#aT"].forEach((s) => $a(s).addEventListener("input", render));
@@ -272,7 +272,7 @@
   };
   $a("#aCsv").onclick = () => {
     const c = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const lines = [["الوقت", "المستخدم", "القسم", "العنصر", "العملية", "الإجراء", "اللي اتغيّر"].map(c).join(",")].concat(
+    const lines = [["الوقت", "المستخدم", "القسم", "العنصر", "العملية", "الإجراء", "ما تغيّر"].map(c).join(",")].concat(
       shown().map((r) =>
         [when(r.at), r.by, COL[r.col] || r.col, nameOf(r), ACT[actOf(r)], r.act, (r.changed || []).map((k) => F[k] || k).join("، ")]
           .map(c)

@@ -28,7 +28,7 @@ const write = (col: string, all: Record<string, Data>) => {
   try {
     localStorage.setItem(P + col, JSON.stringify(all));
   } catch {
-    throw Object.assign(new Error("مساحة التخزين على الجهاز خلصت. نزّل نسخة احتياطية وامسح بيانات قديمة."), { code: "quota" });
+    throw Object.assign(new Error("مساحة التخزين على الجهاز ممتلئة. نزّل نسخة احتياطية واحذف البيانات القديمة."), { code: "quota" });
   }
 };
 // نقل بيانات النسخة القديمة (qa-demo:) مرة واحدة
@@ -60,24 +60,24 @@ async function signIn(): Promise<string> {
   const page = loginPage(
     first
       ? `<h2 id="agT">إعداد البرنامج لأول مرة</h2>
-         <p>اعمل حساب مدير البرنامج. بعد كده تقدر تضيف المهندسين ورؤساء الأقسام من شاشة «المستخدمين».</p>
+         <p>أنشئ حساب مدير البرنامج، ثم أضف المهندسين ورؤساء الأقسام من شاشة «المستخدمين».</p>
          <form id="lf">
            <label>الاسم<input class="inp" id="lN" required autocomplete="name"></label>
-           <label>الإيميل<input class="inp" id="lE" type="email" dir="ltr" required autocomplete="email" placeholder="name@company.com"></label>
-           <label>كلمة السر (6 حروف أو أكتر)<input class="inp" id="lP" type="password" minlength="6" required autocomplete="new-password"></label>
-           <label>أكّد كلمة السر<input class="inp" id="lP2" type="password" minlength="6" required autocomplete="new-password"></label>
+           <label>البريد الإلكتروني<input class="inp" id="lE" type="email" dir="ltr" required autocomplete="email" placeholder="name@company.com"></label>
+           <label>كلمة المرور (6 أحرف على الأقل)<input class="inp" id="lP" type="password" minlength="6" required autocomplete="new-password"></label>
+           <label>تأكيد كلمة المرور<input class="inp" id="lP2" type="password" minlength="6" required autocomplete="new-password"></label>
            <button class="btn" type="submit">إنشاء الحساب والدخول</button>
          </form>
          <p class="msg" id="lM" role="status"></p>`
       : `<h2 id="agT">تسجيل الدخول</h2>
-         <p>ادخل بالإيميل وكلمة السر اللي مدير البرنامج عملهالك.</p>
+         <p>سجّل الدخول بالبريد الإلكتروني وكلمة المرور اللذين أنشأهما لك مدير البرنامج.</p>
          <form id="lf">
-           <label>الإيميل<input class="inp" id="lE" type="email" dir="ltr" required autocomplete="username" placeholder="name@company.com"></label>
-           <label>كلمة السر<input class="inp" id="lP" type="password" required autocomplete="current-password"></label>
+           <label>البريد الإلكتروني<input class="inp" id="lE" type="email" dir="ltr" required autocomplete="username" placeholder="name@company.com"></label>
+           <label>كلمة المرور<input class="inp" id="lP" type="password" required autocomplete="current-password"></label>
            <button class="btn" type="submit">دخول</button>
          </form>
          <p class="msg" id="lM" role="status"></p>
-         <p class="fine">نسيت كلمة السر؟ مدير البرنامج يقدر يغيّرهالك من شاشة «المستخدمين».</p>`,
+         <p class="fine">نسيت كلمة المرور؟ يستطيع مدير البرنامج تغييرها من شاشة «المستخدمين».</p>`,
   );
   const put = () => document.body.append(page);
   document.body ? put() : addEventListener("DOMContentLoaded", put);
@@ -92,16 +92,16 @@ async function signIn(): Promise<string> {
       btn.disabled = true;
       try {
         if (first) {
-          if (pw !== $("#lP2").value) throw new Error("كلمتين السر مش زي بعض.");
-          if (!validEmail(email)) throw new Error("اكتب إيميل صحيح.");
+          if (pw !== $("#lP2").value) throw new Error("كلمتا المرور غير متطابقتين.");
+          if (!validEmail(email)) throw new Error("أدخل بريدًا إلكترونيًا صحيحًا.");
           const salt = newSalt();
           const all = read("users");
           all[email] = { name: $("#lN").value.trim(), role: "admin", active: true, salt, hash: await hashPw(pw, salt), updatedAt: Date.now(), updatedBy: email };
           write("users", all);
         } else {
           const u = (read("users") as Record<string, UserRec>)[email];
-          if (!u || !u.hash || (await hashPw(pw, u.salt || "")) !== u.hash) throw new Error("الإيميل أو كلمة السر غلط.");
-          if (!u.active) throw new Error("الحساب ده متوقف. كلّم مدير البرنامج.");
+          if (!u || !u.hash || (await hashPw(pw, u.salt || "")) !== u.hash) throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+          if (!u.active) throw new Error("هذا الحساب موقوف. تواصل مع مدير البرنامج.");
         }
         localStorage.setItem(SESSION, email);
         page.remove();
@@ -143,13 +143,13 @@ export async function startLocal() {
     return !!a && a.status === "معتمد" && a.forSubmit === (rec?.submittedAt ?? null);
   };
   function check(col: string, id: string, before: Data | undefined, after: Data) {
-    if (!isWriter) throw denied("صلاحيتك اطلاع بس، مش مسموحلك تعدّل.");
+    if (!isWriter) throw denied("صلاحيتك للاطلاع فقط، ولا يُسمح لك بالتعديل.");
     if (col === "records" && before && !isApprover && approved(id, before))
-      throw denied("النموذج معتمد ومقفول. التعديل لرئيس القسم بس.");
-    if (col === "approvals" && (!isApprover || after.by !== me.email)) throw denied("الاعتماد لرئيس القسم بس.");
-    if (col === "settings" && !isApprover) throw denied("تعديل القوائم لرئيس القسم بس.");
-    if (col === "users") throw denied("المستخدمين بيتعدّلوا من شاشة المستخدمين بس.");
-    if (!["records", "ncs", "approvals", "settings"].includes(col)) throw denied("مش مسموح.");
+      throw denied("النموذج معتمد ومقفل. التعديل لرئيس القسم فقط.");
+    if (col === "approvals" && (!isApprover || after.by !== me.email)) throw denied("الاعتماد لرئيس القسم فقط.");
+    if (col === "settings" && !isApprover) throw denied("تعديل القوائم لرئيس القسم فقط.");
+    if (col === "users") throw denied("يُعدَّل المستخدمون من شاشة المستخدمين فقط.");
+    if (!["records", "ncs", "approvals", "settings"].includes(col)) throw denied("غير مسموح.");
   }
 
   /* سجل التعديلات */
@@ -241,15 +241,15 @@ export async function startLocal() {
     needsPassword: true,
     listUsers: async () => listUsers(),
     saveUser: async (x: { email: string; name: string; role: Role; active: boolean; password?: string }) => {
-      if (me.role !== "admin") throw denied("إدارة المستخدمين لمدير البرنامج بس.");
+      if (me.role !== "admin") throw denied("إدارة المستخدمين لمدير البرنامج فقط.");
       const email = cleanEmail(x.email);
-      if (!validEmail(email)) throw new Error("اكتب إيميل صحيح.");
+      if (!validEmail(email)) throw new Error("أدخل بريدًا إلكترونيًا صحيحًا.");
       if (!ROLES.includes(x.role)) throw new Error("صلاحية غير معروفة.");
-      if (email === me.email && (x.role !== "admin" || !x.active)) throw new Error("مينفعش تشيل صلاحية المدير من نفسك.");
+      if (email === me.email && (x.role !== "admin" || !x.active)) throw new Error("لا يمكنك سحب صلاحية المدير من نفسك.");
       const all = read("users") as Record<string, UserRec>;
       const prev = all[email];
-      if (!prev && !x.password) throw new Error("اكتب كلمة سر للمستخدم الجديد.");
-      if (x.password && x.password.length < 6) throw new Error("كلمة السر لازم تبقى 6 حروف أو أكتر.");
+      if (!prev && !x.password) throw new Error("أدخل كلمة مرور للمستخدم الجديد.");
+      if (x.password && x.password.length < 6) throw new Error("يجب ألا تقل كلمة المرور عن 6 أحرف.");
       const next: UserRec = { ...prev, name: x.name.trim() || email.split("@")[0], role: x.role, active: !!x.active, updatedAt: Date.now(), updatedBy: me.email };
       if (x.password) {
         next.salt = newSalt();
@@ -260,7 +260,7 @@ export async function startLocal() {
     audit: async (before?: number, n = 100) =>
       (JSON.parse(localStorage.getItem(P + "audit") || "[]") as Array<{ at: number }>).filter((r) => !before || r.at < before).slice(0, n),
     exportAll: async () => {
-      if (me.role !== "admin") throw denied("النسخة الاحتياطية لمدير البرنامج بس.");
+      if (me.role !== "admin") throw denied("النسخة الاحتياطية لمدير البرنامج فقط.");
       const out: Record<string, unknown> = { exportedAt: new Date().toISOString(), exportedBy: me.email };
       for (const c of ["records", "ncs", "approvals", "settings"]) out[c] = Object.entries(read(c)).map(([id, d]) => ({ id, ...d }));
       out.users = listUsers();
@@ -277,8 +277,8 @@ export async function startLocal() {
     },
     downloads,
     mode: "local",
-    storageNote: "البيانات محفوظة على الجهاز ده",
-    uploadNote: "رفع الصور هيشتغل لما البرنامج يتربط بالسيرفر. سجّل بيانات النموذج بإيدك.",
+    storageNote: "البيانات محفوظة على هذا الجهاز",
+    uploadNote: "رفع الصور يعمل بعد ربط البرنامج بالخادم. أدخل بيانات النموذج يدويًا.",
   };
   const caps: Record<string, unknown> = { db, user, downloads };
   return { use: async (name: string) => caps[name] ?? null };

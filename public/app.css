@@ -14,7 +14,7 @@
   --ink:light-dark(#13233A,#E6EEF8);
   --mut:light-dark(#5A6A80,#98A8BD);
   --line:light-dark(#D8E1EC,#253A55);
-  --co:light-dark(#1663C7,#5A9BF0);      /* الأكشن الأساسي */
+  --co:light-dark(#1663C7,#2F7BE0);      /* الأكشن الأساسي */
   --co-ink:light-dark(#0F4C9C,#8DBBF6);
   --ok:light-dark(#0F7A52,#3FCB8E);
   --nc:light-dark(#C0283C,#FF7487);
@@ -296,17 +296,21 @@ pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-heig
 
 /* ---------- صفحة الدخول ---------- */
 .login{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg);overflow:auto}
-.login .lp{background:var(--navy);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:28px;justify-content:space-between;position:relative;overflow:hidden}
+.login .lp{min-height:max-content;background:linear-gradient(160deg,var(--navy-2),var(--navy) 60%);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:28px;justify-content:space-between;position:relative;overflow:hidden}
+.login .lp>*{position:relative;z-index:1}
 .login .lp::after{content:"";position:absolute;inset-inline-start:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;border:1px solid rgb(143 195 255/.18);box-shadow:0 0 0 60px rgb(143 195 255/.04),0 0 0 120px rgb(143 195 255/.03)}
-.login .plate{padding:8px 12px;border-radius:14px;justify-self:start;width:max-content}
+.login .plate{display:inline-block;background:#fff;padding:8px 14px;border-radius:14px;width:max-content;box-shadow:0 6px 18px rgb(0 0 0/.25)}
+.login .plate img{display:block}
 .login .plate img{height:72px}
 .login h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.15;font-weight:700}
 .login .lp p{margin:10px 0 0;font-size:17px;color:#B9CBE0;max-width:30em}
 .login ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15.5px;color:#D6E2F0;position:relative;z-index:1}
 .login li{display:flex;gap:10px;align-items:flex-start}
 .login li svg{flex:none;margin-top:4px;color:var(--ice)}
-.login .lf{display:grid;place-items:center;padding:24px}
-.login .box{width:min(400px,100%);display:grid;gap:12px}
+.login .lf{display:grid;place-items:center;padding:24px;min-height:max-content}
+.login .box{width:min(420px,100%);display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:clamp(20px,4vw,32px);box-shadow:var(--sh)}
+.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);min-height:48px}
+.login input:focus{border-color:var(--co);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--co) 25%,transparent)}
 .login .box h2{margin:0;font-size:24px}
 .login .box>p{margin:0;color:var(--mut)}
 .login form{display:grid;gap:10px}
@@ -314,17 +318,20 @@ pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-heig
 .login .btn{width:100%;min-height:48px}
 .login .or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px}
 .login .or::before,.login .or::after{content:"";flex:1;height:1px;background:var(--line)}
-.login .msg{min-height:1.5em;margin:0;white-space:pre-wrap;font-size:14.5px;color:var(--ink)}
+.login .msg:empty{display:none}
+.login .msg{margin:0;white-space:pre-wrap;font-size:14.5px;color:var(--ink)}
 .login .msg:not(:empty){background:var(--zone);border-radius:10px;padding:10px 12px}
 .login .fine{font-size:13px;color:var(--mut);margin:6px 0 0}
 @media(max-width:800px){
   .login{grid-template-columns:1fr;align-content:start}
-  .login .lp{gap:14px;padding:22px 20px 26px}
+  .login .lp{gap:12px;padding:20px 20px 24px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+  .login .lp::after{width:260px;height:260px;bottom:-150px}
   .login .lp ul{display:none}
-  .login .plate img{height:48px}
-  .login h1{font-size:28px}
+  .login .plate{padding:6px 10px;border-radius:12px}
+  .login .plate img{height:40px}
+  .login h1{font-size:23px}
   .login .lp p{font-size:15px;margin-top:4px}
-  .login .lf{place-items:start center;padding:24px 20px}
+  .login .lf{place-items:start center;padding:18px 14px 32px}
 }
 
 /* شريط وضع التجربة */

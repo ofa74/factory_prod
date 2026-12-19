@@ -39,16 +39,16 @@
   </div>
   <section class="kpis" id="kpis" aria-label="ملخص الأرقام"></section>
   <div class="hgrid band">
-    <article class="pn"><div class="pnh"><h3>محتاج منك</h3><span class="chip" id="hTodoN"></span></div><div class="lst" id="hTodo"></div></article>
-    <article class="pn"><div class="pnh"><h3>عدم المطابقة: المتأخر والقريب</h3><a href="#nc" class="lnk">السجل كله</a></div><div class="lst" id="hNc"></div></article>
-    <article class="pn w2"><div class="pnh"><h3>آخر النماذج</h3><a href="#archive" class="lnk">الأرشيف كله</a></div><div class="grid" id="hRecent"></div></article>
+    <article class="pn"><div class="pnh"><h3>مهام بانتظارك</h3><span class="chip" id="hTodoN"></span></div><div class="lst" id="hTodo"></div></article>
+    <article class="pn"><div class="pnh"><h3>عدم المطابقة: المتأخر والقريب</h3><a href="#nc" class="lnk">السجل بالكامل</a></div><div class="lst" id="hNc"></div></article>
+    <article class="pn w2"><div class="pnh"><h3>آخر النماذج</h3><a href="#archive" class="lnk">الأرشيف بالكامل</a></div><div class="grid" id="hRecent"></div></article>
   </div>
 </section>
 
 <div class="view" id="v_archive">
-<section class="tools band" aria-label="البحث والفلترة">
+<section class="tools band" aria-label="البحث والتصفية">
   <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="ابحث بأي حاجة: منتج، تشغيلة، مفتش، كود، كلمة من نص النموذج…" aria-label="بحث"></div>
+    <input id="q" type="search" placeholder="ابحث بأي كلمة: منتج، تشغيلة، مفتش، كود، أو نص من النموذج…" aria-label="بحث"></div>
   <div class="fl">
     <select id="fFT" aria-label="نوع النموذج"></select>
     <select id="fLn" aria-label="الخط"></select>
@@ -58,7 +58,7 @@
     <label>من <input type="date" id="fFrom"></label>
     <label>إلى <input type="date" id="fTo"></label>
     <label><input type="checkbox" id="fDel"> المحذوفة</label>
-    <button class="sb" id="bClr">مسح الفلاتر</button>
+    <button class="sb" id="bClr">مسح المرشحات</button>
     <button class="sb" id="bCsv">تصدير Excel (CSV)</button>
   </div>
   <p class="cnt mut" id="cnt"></p>
@@ -72,7 +72,7 @@
 </div>
 
 <section class="view" id="v_nc">
-  <div class="tools band" aria-label="فلترة سجل عدم المطابقة">
+  <div class="tools band" aria-label="تصفية سجل عدم المطابقة">
     <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="nq" type="search" placeholder="ابحث في النقاط: منتج، تشغيلة، بند، مسؤول، إجراء…" aria-label="بحث في عدم المطابقة"></div>
     <div class="fl">
@@ -82,8 +82,8 @@
       <select id="nLn" aria-label="الخط"></select>
       <label>من <input type="date" id="nFrom"></label>
       <label>إلى <input type="date" id="nTo"></label>
-      <label><input type="checkbox" id="nLate"> المتأخرة بس</label>
-      <button class="sb" id="nClr">مسح الفلاتر</button>
+      <label><input type="checkbox" id="nLate"> المتأخرة فقط</label>
+      <button class="sb" id="nClr">مسح المرشحات</button>
       <button class="sb" id="nCsv">تصدير Excel (CSV)</button>
     </div>
     <p class="cnt mut" id="ncnt"></p>
@@ -110,13 +110,13 @@
   <div class="kp" id="aK"></div>
   <div class="ag">
     <article class="pn w2" id="aAiBox" hidden><h3>قراءة الذكاء الاصطناعي للبيانات</h3><div class="aitxt" id="aAiT"></div></article>
-    <article class="pn w2"><h3>عدد نقاط عدم المطابقة شهرياً</h3><p class="sm mut">مرّر على العمود عشان تشوف العدد</p><div class="cols" id="aTr"></div></article>
+    <article class="pn w2"><h3>عدد نقاط عدم المطابقة شهرياً</h3><p class="sm mut">مرّر المؤشر على العمود لعرض العدد</p><div class="cols" id="aTr"></div></article>
     <article class="pn"><h3>باريتو حسب التصنيف</h3><p class="sm mut">الرقم الصغير = النسبة التراكمية. الخط المتقطع عند 80%</p><div id="aPa"></div></article>
     <article class="pn"><h3>حسب خط الإنتاج</h3><p class="sm mut">عدد النقاط</p><div id="aLnC"></div></article>
     <article class="pn"><h3>أكثر المنتجات</h3><p class="sm mut">أعلى 10 منتجات في عدد النقاط</p><div id="aPrC"></div></article>
     <article class="pn"><h3>حسب الوردية</h3><p class="sm mut">عدد النقاط</p><div id="aShC"></div></article>
     <article class="pn"><h3>حسب الخطورة</h3><p class="sm mut">عدد النقاط</p><div id="aSvC"></div></article>
-    <article class="pn"><h3>عمر النقاط المفتوحة</h3><p class="sm mut">أيام من تاريخ النموذج لحد النهارده</p><div id="aAg"></div></article>
+    <article class="pn"><h3>عمر النقاط المفتوحة</h3><p class="sm mut">أيام من تاريخ النموذج حتى اليوم</p><div id="aAg"></div></article>
   </div>
 </section>
 </div>
@@ -141,7 +141,7 @@
         <input type="file" id="iCam" accept="image/*" capture="environment" hidden>
         <input type="file" id="iFile" accept="image/*,application/pdf" multiple hidden>
       </div>
-      <span class="mut" style="font-size:14px" id="upNote">صوّر كل صفحة من النموذج أو اسحب الملفات هنا. الذكاء الاصطناعي يقرأ الصور ويملأ البيانات ويطلّع نقاط عدم المطابقة لوحده.</span>
+      <span class="mut" style="font-size:14px" id="upNote">صوّر كل صفحة من النموذج أو اسحب الملفات إلى هذه المنطقة. يقرأ الذكاء الاصطناعي الصور ويملأ البيانات ويستخرج نقاط عدم المطابقة تلقائيًا.</span>
       <div class="aist" id="aiSt" aria-live="polite"></div>
       <div class="pg" id="pages"></div>
     </div>
@@ -155,11 +155,11 @@
       <label>مهندس الفحص<input id="e_inspector" list="dlIn"></label>
       <label>الحالة<select id="e_status"><option>مطابق</option><option>غير مطابق</option><option selected>تحت المراجعة</option></select></label>
       <label class="w">ملاحظات / إجراءات تصحيحية<textarea id="e_notes" rows="2"></textarea></label>
-      <label class="w">نص النموذج (للبحث)<textarea id="e_text" rows="4" placeholder="بيتملى تلقائياً لما تستخدم القراءة بالذكاء الاصطناعي، أو اكتبه بنفسك"></textarea></label>
+      <label class="w">نص النموذج (للبحث)<textarea id="e_text" rows="4" placeholder="يُملأ تلقائيًا عند استخدام القراءة بالذكاء الاصطناعي، أو أدخله يدويًا"></textarea></label>
     </div>
     <div class="ncd">
-      <div class="row" style="justify-content:space-between"><h3>نقاط عدم المطابقة في النموذج ده</h3><button class="btn sec" id="bAddNcD">+ إضافة نقطة</button></div>
-      <p class="mut" style="margin:4px 0 0;font-size:13px" id="ncdHint">كل نقطة هتتسجل في «سجل عدم المطابقة» عشان تتابعها لحد الإغلاق. اكتب البند والقراءة الفعلية والحد المسموح.</p>
+      <div class="row" style="justify-content:space-between"><h3>نقاط عدم المطابقة في هذا النموذج</h3><button class="btn sec" id="bAddNcD">+ إضافة نقطة</button></div>
+      <p class="mut" style="margin:4px 0 0;font-size:13px" id="ncdHint">تُسجَّل كل نقطة في «سجل عدم المطابقة» لمتابعتها حتى الإغلاق. أدخل البند والقراءة الفعلية والحد المسموح.</p>
       <div id="ncDr"></div>
     </div>
     <datalist id="dlFT"></datalist><datalist id="dlLn"></datalist><datalist id="dlPr"></datalist><datalist id="dlIn"></datalist><datalist id="dlCat"></datalist>
@@ -204,7 +204,7 @@
 
 <dialog id="dSet" aria-labelledby="sT">
   <div class="dh"><h2 id="sT">القوائم والإعدادات</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
-  <div class="db"><p class="mut" style="margin-top:0">اكتب كل عنصر في سطر. القوائم دي بتظهر كاختيارات في التسجيل والفلترة ويستخدمها الذكاء الاصطناعي.</p><div class="lt2" id="lists"></div></div>
+  <div class="db"><p class="mut" style="margin-top:0">أدخل كل عنصر في سطر مستقل. تظهر هذه القوائم كخيارات في التسجيل والتصفية ويستخدمها الذكاء الاصطناعي.</p><div class="lt2" id="lists"></div></div>
   <div class="df"><button class="btn" id="bSaveSet">حفظ القوائم</button><button class="btn sec" data-close>إلغاء</button></div>
 </dialog>
 
@@ -216,7 +216,7 @@
 <button id="fab" aria-label="المساعد الذكي"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2z" fill="#fff"/><circle cx="19" cy="19" r="2.2" fill="#9fb6ff"/></svg>المساعد الذكي</button>
 <aside id="chat" aria-label="المساعد الذكي">
   <div class="ch"><div><b>المساعد الذكي</b><small>يبحث ويحلل ويعدّل في الأرشيف وسجل عدم المطابقة</small></div><div class="row"><button class="x" id="cNew" aria-label="محادثة جديدة" title="محادثة جديدة" style="font-size:15px;width:auto;padding:0 10px">جديد</button><button class="x" id="cX" aria-label="إغلاق">×</button></div></div>
-  <div id="log"><div class="msg sys">اطلب أي حاجة: بحث، إحصائية، تعديل نموذج، تسجيل أو إغلاق نقطة عدم مطابقة، إضافة للقوائم…</div></div>
+  <div id="log"><div class="msg sys">اطلب ما تشاء: بحث، إحصائية، تعديل نموذج، تسجيل نقطة عدم مطابقة أو إغلاقها، إضافة إلى القوائم…</div></div>
   <div class="sug" id="sug"></div>
   <div id="cst" aria-live="polite"></div>
   <form class="cf" id="cf"><textarea id="cIn" placeholder="اكتب طلبك…" aria-label="رسالة للمساعد"></textarea><button class="btn" id="cSend">إرسال</button></form>
@@ -309,24 +309,24 @@ function renderHome(){
   $('#hSub').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const live=records.filter(r=>!r.deleted),todo=[];
   if(canApprove)live.filter(r=>wfOf(r)==='بانتظار الاعتماد').forEach(r=>todo.push(li(r.formType||'نموذج',`${esc(r.date||'')} · ${esc(r.line||'')} · ${esc(r.code||'')}`,'<span class="pill p-prog">راجعه واعتمده</span>',`data-id="${esc(r.id)}"`)));
-  if(me)live.filter(r=>r.createdBy===me&&['مرتجع للتعديل','مسودة'].includes(wfOf(r))).forEach(r=>{const w=wfOf(r);todo.push(li(r.formType||'نموذج',`${esc(r.date||'')} · ${esc(r.code||'')}`,`<span class="pill ${w==='مسودة'?'v-بسيط':'p-open'}">${w==='مسودة'?'مسودة: كمّلها وابعتها':'اترجع: عدّله وابعته'}</span>`,`data-id="${esc(r.id)}"`))});
+  if(me)live.filter(r=>r.createdBy===me&&['مرتجع للتعديل','مسودة'].includes(wfOf(r))).forEach(r=>{const w=wfOf(r);todo.push(li(r.formType||'نموذج',`${esc(r.date||'')} · ${esc(r.code||'')}`,`<span class="pill ${w==='مسودة'?'v-بسيط':'p-open'}">${w==='مسودة'?'مسودة: أكملها وأرسلها':'أُعيد للتعديل: عدّله وأرسله'}</span>`,`data-id="${esc(r.id)}"`))});
   $('#hTodoN').textContent=todo.length||'';
-  $('#hTodo').innerHTML=todo.slice(0,8).join('')||'<p class="empty">مفيش حاجة مستنياك دلوقتي.</p>';
+  $('#hTodo').innerHTML=todo.slice(0,8).join('')||'<p class="empty">لا توجد مهام بانتظارك حاليًا.</p>';
   const soon=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
   const nl=liveNcs().filter(n=>n.status!=='مغلق'&&(isLate(n)||(n.due&&n.due<=soon)||!n.due)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,8);
-  $('#hNc').innerHTML=nl.map(n=>li(n.point||'نقطة',`${esc(n.product||'')}${n.line?' · '+esc(n.line):''} · ${esc(n.code||'')}`,isLate(n)?`<span class="pill p-open">متأخرة من ${esc(n.due)}</span>`:n.due?`<span class="pill p-prog">موعدها ${esc(n.due)}</span>`:'<span class="pill v-بسيط">من غير موعد</span>',`data-nc="${esc(n.id)}"`)).join('')||'<p class="empty">مفيش نقاط متأخرة. كل حاجة في ميعادها.</p>';
+  $('#hNc').innerHTML=nl.map(n=>li(n.point||'نقطة',`${esc(n.product||'')}${n.line?' · '+esc(n.line):''} · ${esc(n.code||'')}`,isLate(n)?`<span class="pill p-open">متأخرة منذ ${esc(n.due)}</span>`:n.due?`<span class="pill p-prog">موعدها ${esc(n.due)}</span>`:'<span class="pill v-بسيط">بلا موعد</span>',`data-nc="${esc(n.id)}"`)).join('')||'<p class="empty">لا توجد نقاط متأخرة. جميع المواعيد منتظمة.</p>';
   const rec=[...live].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
-  $('#hRecent').innerHTML=rec.map(card).join('')||'<p class="empty">لسه مفيش نماذج. ابدأ بـ «تسجيل نموذج جديد».</p>';
+  $('#hRecent').innerHTML=rec.map(card).join('')||'<p class="empty">لا توجد نماذج بعد. ابدأ بـ «تسجيل نموذج جديد».</p>';
 }
 function render(){
   if(!loaded)return;
   const list=filtered();
   const nt=$('#note'),bulk=canApprove&&filt.wf==='بانتظار الاعتماد'&&list.length&&!filt.deleted;
-  nt.style.display=bulk?'flex':'none';nt.innerHTML=bulk?`<span>${list.length} نموذج بانتظار اعتمادك. افتح كل نموذج وراجعه، أو اعتمد المعروض كله مرة واحدة بعد المراجعة.</span><button id="bulkOk">اعتماد المعروض (${list.length})</button>`:'';
+  nt.style.display=bulk?'flex':'none';nt.innerHTML=bulk?`<span>${list.length} نموذج بانتظار اعتمادك. افتح كل نموذج وراجعه، أو اعتمد جميع المعروض دفعة واحدة بعد المراجعة.</span><button id="bulkOk">اعتماد المعروض (${list.length})</button>`:'';
   const act=[filt.q&&'بحث: '+filt.q,filt.formType,filt.line,filt.shift,filt.status,filt.wf,filt.product,filt.batch,filt.inspector,filt.from&&'من '+filt.from,filt.to&&'إلى '+filt.to,filt.deleted&&'المحذوفة',filt.noNc&&'غير مطابق بدون نقاط مسجلة'].filter(Boolean);
   $('#cnt').innerHTML=`<span>${list.length} نموذج</span>`+act.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
   $('#state').style.display=list.length?'none':'block';
-  $('#state').innerHTML=records.length?'<b>مفيش نتائج</b>جرّب كلمة بحث تانية أو امسح الفلاتر.':'<b>الأرشيف فاضي لسه</b>اضغط «تسجيل نموذج» وصوّر أول نموذج جودة من الخط.';
+  $('#state').innerHTML=records.length?'<b>لا توجد نتائج</b>جرّب كلمة بحث أخرى أو امسح المرشحات.':'<b>الأرشيف فارغ حتى الآن</b>اضغط «تسجيل نموذج» وصوّر أول نموذج جودة من الخط.';
   $('#grid').innerHTML=list.slice(0,shown).map(card).join('');
   $('#more').style.display=list.length>shown?'block':'none';
 }
@@ -343,7 +343,7 @@ $('#kpis').onclick=e=>{const k=e.target.closest('.kpi')?.dataset.k;if(!k)return;
 $('#grid').onclick=e=>{const id=e.target.closest('.rc')?.dataset.id;if(id)openView(id)};
 $('#v_home').onclick=e=>{const b=e.target.closest('[data-id],[data-nc]');if(!b)return;if(b.dataset.nc)openNc(b.dataset.nc);else openView(b.dataset.id)};
 $('#hNew').onclick=()=>$('#bNew').click();
-document.querySelectorAll('.tools').forEach(t=>{const s=t.querySelector('.srch');if(!s)return;const b=Object.assign(document.createElement('button'),{type:'button',className:'ftog',textContent:'الفلاتر'});b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=t.classList.toggle('open');b.setAttribute('aria-expanded',String(o))};s.after(b)});
+document.querySelectorAll('.tools').forEach(t=>{const s=t.querySelector('.srch');if(!s)return;const b=Object.assign(document.createElement('button'),{type:'button',className:'ftog',textContent:'المرشحات'});b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=t.classList.toggle('open');b.setAttribute('aria-expanded',String(o))};s.after(b)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function ask(t){return new Promise(res=>{$('#askT').textContent=t;const d=$('#dAsk');const done=v=>{d.close();res(v)};$('#askY').onclick=()=>done(true);$('#askN').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal()})}
 
@@ -365,15 +365,15 @@ function openEd(r){
   FIELDS.forEach(k=>{const el=$('#e_'+k);el.value=v[k]||'';el.classList.remove('ai')});
   if(!r)$('#e_status').value='تحت المراجعة';
   edFiles=(r?.files||[]).map(f=>({...f}));edNcs=[];renderPages();renderDr();
-  $('#ncdHint').textContent=r?`النموذج ده عليه ${ncOf(r.id).length} نقطة مسجلة (بتتعدل من شاشة عرض النموذج). أي نقطة تضيفها هنا هتتسجل جديدة.`:'كل نقطة هتتسجل في «سجل عدم المطابقة» عشان تتابعها لحد الإغلاق. اكتب البند والقراءة الفعلية والحد المسموح.';
+  $('#ncdHint').textContent=r?`يحتوي هذا النموذج على ${ncOf(r.id).length} نقطة مسجلة (تُعدَّل من شاشة عرض النموذج). أي نقطة تضيفها هنا تُسجَّل كنقطة جديدة.`:'تُسجَّل كل نقطة في «سجل عدم المطابقة» لمتابعتها حتى الإغلاق. أدخل البند والقراءة الفعلية والحد المسموح.';
   const w=r?wfOf(r):'',a=r&&approvals[r.id],rb=$('#edRet');
   rb.style.display=w==='مرتجع للتعديل'||w==='معتمد'?'block':'none';
-  rb.textContent=w==='مرتجع للتعديل'?'رئيس القسم رجّع النموذج للتعديل:\n'+(a?.comment||'—')+'\nعدّل المطلوب واضغط «حفظ وإرسال للاعتماد».':w==='معتمد'?'النموذج ده معتمد. أي تعديل هيرجّعه «بانتظار الاعتماد» ويحتاج اعتماد جديد.':'';
+  rb.textContent=w==='مرتجع للتعديل'?'أعاد رئيس القسم النموذج للتعديل:\n'+(a?.comment||'—')+'\nأجرِ التعديل المطلوب ثم اضغط «حفظ وإرسال للاعتماد».':w==='معتمد'?'هذا النموذج معتمد. أي تعديل يعيده إلى «بانتظار الاعتماد» ويستلزم اعتمادًا جديدًا.':'';
   $('#aiSt').textContent='';$('#svSt').textContent='';$('#dEd').showModal();
 }
 FIELDS.forEach(k=>$('#e_'+k).addEventListener('input',()=>{touched.add(k);$('#e_'+k).classList.remove('ai')}));
 function renderDr(){
-  $('#ncDr').innerHTML=edNcs.map((n,i)=>`<div class="dr" data-i="${i}"><input data-k="point" class="${n._ai?'ai':''}" placeholder="البند (مثال: حرارة المنتج بعد النفق)" value="${esc(n.point)}" aria-label="البند"><input data-k="category" list="dlCat" placeholder="التصنيف" value="${esc(n.category)}" aria-label="التصنيف"><select data-k="severity" aria-label="الخطورة">${SEV.map(s=>`<option${s===n.severity?' selected':''}>${s}</option>`).join('')}</select><input data-k="value" placeholder="القراءة" value="${esc(n.value)}" aria-label="القراءة"><input data-k="limit" placeholder="الحد" value="${esc(n.limit)}" aria-label="الحد"><button class="rm2" data-rm aria-label="حذف النقطة">×</button></div>`).join('');
+  $('#ncDr').innerHTML=edNcs.map((n,i)=>`<div class="dr" data-i="${i}"><input data-k="point" class="${n._ai?'ai':''}" placeholder="البند (مثال: درجة حرارة المنتج بعد النفق)" value="${esc(n.point)}" aria-label="البند"><input data-k="category" list="dlCat" placeholder="التصنيف" value="${esc(n.category)}" aria-label="التصنيف"><select data-k="severity" aria-label="الخطورة">${SEV.map(s=>`<option${s===n.severity?' selected':''}>${s}</option>`).join('')}</select><input data-k="value" placeholder="القراءة" value="${esc(n.value)}" aria-label="القراءة"><input data-k="limit" placeholder="الحد" value="${esc(n.limit)}" aria-label="الحد"><button class="rm2" data-rm aria-label="حذف النقطة">×</button></div>`).join('');
 }
 $('#ncDr').addEventListener('input',e=>{const r=e.target.closest('.dr');if(r&&e.target.dataset.k)edNcs[+r.dataset.i][e.target.dataset.k]=e.target.value});
 $('#ncDr').addEventListener('change',e=>{const r=e.target.closest('.dr');if(r&&e.target.dataset.k)edNcs[+r.dataset.i][e.target.dataset.k]=e.target.value});
@@ -402,29 +402,29 @@ const drop=$('#drop');
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])};
 
-const ERR={rate_limited:'وصلت للحد المسموح حالياً، جرّب بعد شوية.',session_expired:'الجلسة انتهت، حدّث الصفحة وسجّل دخول تاني.',not_granted:'حسابك ملوش صلاحية على الخاصية دي. كلم مسؤول البرنامج.',sampling_disabled:'الذكاء الاصطناعي مش متفعّل في البرنامج.',network:'الاتصال بالسيرفر فشل، اتأكد من النت وجرّب تاني.',upstream:'خدمة الذكاء الاصطناعي مش متاحة دلوقتي، جرّب بعد شوية.',refused:'الطلب اترفض، جرّب صياغة تانية.',image_rejected:'الصورة مش مقبولة (نوع أو حجم)، جرّب صورة تانية.',invalid_json:'مقدرتش أفهم الرد، جرّب تاني.',images_unavailable:'قراءة الصور مش متاحة في العرض ده.',prompt_too_large:'الطلب كبير قوي، قلّل المطلوب.'};
-const errMsg=e=>ERR[e?.code]||'حصل خطأ مؤقت، جرّب تاني.';
+const ERR={rate_limited:'بلغت الحد المسموح حاليًا، حاول بعد قليل.',session_expired:'انتهت الجلسة، حدّث الصفحة وسجّل الدخول مجددًا.',not_granted:'ليست لحسابك صلاحية على هذه الخاصية. تواصل مع مسؤول البرنامج.',sampling_disabled:'الذكاء الاصطناعي غير مفعّل في البرنامج.',network:'فشل الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا.',upstream:'خدمة الذكاء الاصطناعي غير متاحة حاليًا، حاول بعد قليل.',refused:'تم رفض الطلب، جرّب صياغة أخرى.',image_rejected:'الصورة غير مقبولة (النوع أو الحجم)، جرّب صورة أخرى.',invalid_json:'تعذّر فهم الرد، حاول مجددًا.',images_unavailable:'قراءة الصور غير متاحة في هذا العرض.',prompt_too_large:'الطلب كبير جدًا، قلّل المطلوب.'};
+const errMsg=e=>ERR[e?.code]||'حدث خطأ مؤقت، حاول مجددًا.';
 
 $('#bAiRead').onclick=async()=>{
   const st=$('#aiSt');
-  if(!sample){st.textContent='الذكاء الاصطناعي غير متاح في العرض ده.';return}
+  if(!sample){st.textContent='الذكاء الاصطناعي غير متاح في هذا العرض.';return}
   const imgs=edFiles.filter(f=>f.type.startsWith('image/'));
-  if(!imgs.length){st.textContent='صوّر أو ارفع صورة النموذج الأول (ملفات PDF بتتحفظ بس مش بتتقرا).';return}
-  if(!lim?.images){st.textContent='قراءة الصور مش متاحة في العرض ده.';return}
-  $('#bAiRead').disabled=true;st.textContent='بيقرأ النموذج… (ممكن ياخد دقيقة)';
+  if(!imgs.length){st.textContent='صوّر النموذج أو ارفع صورته أولًا (تُحفظ ملفات PDF لكن لا تُقرأ).';return}
+  if(!lim?.images){st.textContent='قراءة الصور غير متاحة في هذا العرض.';return}
+  $('#bAiRead').disabled=true;st.textContent='جارٍ قراءة النموذج… (قد يستغرق دقيقة)';
   try{
     const blobs=[];for(const f of imgs.slice(0,lim.images.maxCount||5))blobs.push(f.blob||await fetch('/_blob/'+f.id).then(r=>r.blob()));
-    const p=`الصور دي لصفحات نموذج أو تقرير جودة ورقي من خط إنتاج في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). اقرأها كويس واستخرج البيانات.
-رجّع JSON فقط بالشكل ده:
+    const p=`هذه الصور لصفحات نموذج أو تقرير جودة ورقي من خط إنتاج في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). اقرأها بعناية واستخرج البيانات.
+أعد JSON فقط بالشكل التالي:
 {"formType":"","line":"","shift":"","date":"YYYY-MM-DD","product":"","batch":"","inspector":"","status":"","notes":"","text":"","ncs":[{"point":"","category":"","severity":"","value":"","limit":"","qty":"","correction":""}]}
-- formType: اختار أقرب واحد من: ${settings.formTypes.join('، ')}. لو مفيش مناسب اكتب اسم النموذج زي ما هو مكتوب.
-- line من: ${settings.lines.join('، ')} (أو زي ما هو مكتوب). shift من: ${settings.shifts.join('، ')}.
-- المنتجات المعروفة: ${settings.products.join('، ')||'—'}. المفتشين المعروفين: ${settings.inspectors.join('، ')||'—'}.
-- status: "غير مطابق" لو فيه أي قراءة خارج الحدود أو علامة عدم مطابقة أو رفض، "مطابق" لو كل القراءات ضمن الحدود، وإلا "تحت المراجعة".
-- ncs: بند لكل قراءة أو نقطة خارج الحدود أو غير مطابقة في النموذج (فاضية [] لو مفيش). point: اسم البند/الفحص ومكانه أو وقته. category من: ${settings.ncCats.join('، ')}. severity: "حرج" لو بيمس سلامة الغذاء (معادن، مواد غريبة، حرارة CCP خارج الحد، حساسية)، "رئيسي" لو بيمس المواصفة أو القانون (وزن، بطاقة، جودة)، "بسيط" لغير كده. value القراءة الفعلية، limit الحد أو المواصفة المكتوبة، qty الكمية المتأثرة لو مكتوبة، correction الإجراء اللي اتعمل لو مكتوب.
-- notes: ملخص قصير بالعربي للملاحظات والإجراءات.
-- text: نسخ نصي كامل لمحتوى النموذج (العناوين والجداول صف بصف) عشان البحث.
-- أي حقل مش واضح سيبه "" ومتخمنش. التاريخ بصيغة YYYY-MM-DD.`;
+- formType: اختر الأقرب من: ${settings.formTypes.join('، ')}. وإن لم يوجد مناسب فاكتب اسم النموذج كما هو مكتوب.
+- line من: ${settings.lines.join('، ')} (أو كما هو مكتوب). shift من: ${settings.shifts.join('، ')}.
+- المنتجات المعروفة: ${settings.products.join('، ')||'—'}. المفتشون المعروفون: ${settings.inspectors.join('، ')||'—'}.
+- status: "غير مطابق" إن وُجدت أي قراءة خارج الحدود أو علامة عدم مطابقة أو رفض، "مطابق" إن كانت كل القراءات ضمن الحدود، وإلا "تحت المراجعة".
+- ncs: بند لكل قراءة أو نقطة خارج الحدود أو غير مطابقة في النموذج ([] إن لم توجد). point: اسم البند/الفحص ومكانه أو وقته. category من: ${settings.ncCats.join('، ')}. severity: "حرج" إن مسّت سلامة الغذاء (معادن، مواد غريبة، حرارة CCP خارج الحد، حساسية)، "رئيسي" إن مسّت المواصفة أو القانون (وزن، بطاقة، جودة)، "بسيط" فيما عدا ذلك. value القراءة الفعلية، limit الحد أو المواصفة المكتوبة، qty الكمية المتأثرة إن كُتبت، correction الإجراء المتخذ إن كُتب.
+- notes: ملخص قصير بالعربية للملاحظات والإجراءات.
+- text: نسخ نصي كامل لمحتوى النموذج (العناوين والجداول صف بصف) لأغراض البحث.
+- اترك أي حقل غير واضح "" ولا تخمّن. التاريخ بصيغة YYYY-MM-DD.`;
     const j=await sample.json(p,{images:blobs});
     let n=0;
     FIELDS.forEach(k=>{let v=j&&j[k]!=null?String(j[k]).trim():'';if(!v||touched.has(k))return;
@@ -433,7 +433,7 @@ $('#bAiRead').onclick=async()=>{
       $('#e_'+k).value=v;$('#e_'+k).classList.add('ai');n++});
     const found=(Array.isArray(j?.ncs)?j.ncs:[]).filter(x=>x&&x.point).map(x=>({point:String(x.point),category:String(x.category||''),severity:SEV.includes(x.severity)?x.severity:'رئيسي',value:String(x.value||''),limit:String(x.limit||''),qty:String(x.qty||''),correction:String(x.correction||''),_ai:1}));
     edNcs=[...edNcs.filter(x=>!x._ai),...found];renderDr();
-    st.textContent=(n?`تم ملء ${n} حقول (المظللة)`:'مقدرتش أطلع بيانات واضحة من الصورة')+(found.length?` وطلعت ${found.length} نقطة عدم مطابقة تحت`:'')+'. راجعها قبل الحفظ.';
+    st.textContent=(n?`تم ملء ${n} حقول (المظللة)`:'تعذّر استخراج بيانات واضحة من الصورة')+(found.length?` واستُخرجت ${found.length} نقطة عدم مطابقة أدناه`:'')+'. راجعها قبل الحفظ.';
   }catch(e){st.textContent=errMsg(e)}
   finally{$('#bAiRead').disabled=false}
 };
@@ -461,16 +461,16 @@ async function learn(d){
   if(ch){try{await db.doc('settings/main').set(s);settings=s}catch{}}
 }
 async function doSave(submit){
-  if(!db){toast('الحفظ غير متاح — حدّث الصفحة وسجّل دخول.');return}
+  if(!db){toast('الحفظ غير متاح — حدّث الصفحة وسجّل الدخول.');return}
   const d={};FIELDS.forEach(k=>d[k]=$('#e_'+k).value.trim());
-  if(!d.formType||!d.date){$('#svSt').textContent='نوع النموذج والتاريخ مطلوبين.';return}
+  if(!d.formType||!d.date){$('#svSt').textContent='نوع النموذج والتاريخ مطلوبان.';return}
   const drafts=edNcs.filter(n=>n.point.trim());
   if(drafts.length&&!touched.has('status')&&d.status!=='غير مطابق')d.status='غير مطابق';
   const btn=$(submit?'#bSave':'#bDraft');btn.disabled=true;
   try{
-    if(editId&&locked(byId(editId)))throw{msg:'النموذج معتمد ومقفول. التعديل لرئيس القسم بس.'};
+    if(editId&&locked(byId(editId)))throw{msg:'النموذج معتمد ومقفل. التعديل لرئيس القسم فقط.'};
     const news=edFiles.filter(f=>f.blob);
-    if(news.length&&!assets)throw{msg:'رفع الصور غير متاح لحسابك (صلاحيتك اطلاع فقط).'};
+    if(news.length&&!assets)throw{msg:'رفع الصور غير متاح لحسابك (صلاحيتك للاطلاع فقط).'};
     let i=0;for(const f of edFiles)if(f.blob){$('#svSt').textContent=`جاري رفع الصفحة ${++i} من ${news.length}…`;const a=await assets.upload(f.blob);URL.revokeObjectURL(f.url);Object.assign(f,{id:a.id,type:a.contentType||f.type});delete f.blob;delete f.url}
     d.files=edFiles.map(({id,type,name})=>({id,type,name:name||''}));
     $('#svSt').textContent='جاري الحفظ…';let rec;
@@ -483,8 +483,8 @@ async function doSave(submit){
       const sub=submit?{submittedAt:at,submittedBy:me}:{};
       await db.collection('records').doc(id).set({...d,...sub,code:rec.code,createdAt:at,createdBy:me,updatedAt:at,history:[{at,by:me,act:submit?'إنشاء وإرسال للاعتماد':'إنشاء (مسودة)'}]});}
     for(const n of drafts){$('#svSt').textContent='جاري تسجيل نقاط عدم المطابقة…';await createNc(rec,n,!!n._ai);await learn(n)}
-    await learn(d);$('#dEd').close();toast((submit?'اتحفظ واتبعت لرئيس القسم للاعتماد':editId?'اتحفظ التعديل':'اتحفظ كمسودة')+(drafts.length?` واتسجلت ${drafts.length} نقطة عدم مطابقة.`:'.'));
-  }catch(e){$('#svSt').textContent=e?.msg||'الحفظ فشل: '+(e?.message||'تأكد من الصلاحيات والاتصال')}
+    await learn(d);$('#dEd').close();toast((submit?'تم الحفظ والإرسال إلى رئيس القسم للاعتماد':editId?'تم حفظ التعديل':'تم الحفظ كمسودة')+(drafts.length?` وسُجّلت ${drafts.length} نقطة عدم مطابقة.`:'.'));
+  }catch(e){$('#svSt').textContent=e?.msg||'فشل الحفظ: '+(e?.message||'تحقق من الصلاحيات والاتصال')}
   finally{btn.disabled=false}
 }
 $('#bSave').onclick=()=>doSave(true);$('#bDraft').onclick=()=>doSave(false);
@@ -495,21 +495,21 @@ async function submitRec(r,ai){
   await saveRec(r,{submittedAt:Date.now(),submittedBy:me},w==='مرتجع للتعديل'?'إعادة إرسال للاعتماد':'إرسال للاعتماد',ai);
 }
 async function review(r,ok,comment,ai){
-  if(!canApprove)throw new Error('الاعتماد لرئيس القسم بس.');
-  if(wfOf(r)!=='بانتظار الاعتماد')throw new Error(`النموذج ${r.code} مش بانتظار الاعتماد`);
-  if(!ok&&!String(comment||'').trim())throw new Error('اكتب سبب الإرجاع للمهندس');
+  if(!canApprove)throw new Error('الاعتماد لرئيس القسم فقط.');
+  if(wfOf(r)!=='بانتظار الاعتماد')throw new Error(`النموذج ${r.code} ليس بانتظار الاعتماد`);
+  if(!ok&&!String(comment||'').trim())throw new Error('أدخل سبب الإرجاع للمهندس');
   const prev=approvals[r.id],at=Date.now(),act=ok?'اعتماد':'إرجاع للتعديل';
   await db.collection('approvals').doc(r.id).set({recordId:r.id,recordCode:r.code||'',status:ok?'معتمد':'مرتجع',comment:String(comment||'').trim(),by:me,at,forSubmit:r.submittedAt,ai:!!ai,history:[...(prev?.history||[]),{at,by:me,act,comment:String(comment||'').trim(),ai:!!ai}].slice(-30)});
   try{await saveRec(r,{},act+(comment?': '+String(comment).slice(0,120):''),ai)}catch{}
 }
 $('#note').onclick=async e=>{if(e.target.id!=='bulkOk')return;const l=filtered();
-  if(!await ask(`اعتماد ${l.length} نموذج باسمك كرئيس قسم؟\nاتأكد إنك راجعتهم.`))return;
-  let n=0;for(const r of l){try{await review(r,true,'');n++}catch{}}toast(`اتعتمد ${n} نموذج.`)};
+  if(!await ask(`اعتماد ${l.length} نموذجًا باسمك كرئيس قسم؟\nتأكد من أنك راجعتها.`))return;
+  let n=0;for(const r of l){try{await review(r,true,'');n++}catch{}}toast(`تم اعتماد ${n} نموذجًا.`)};
 $('#bNew').onclick=()=>openEd(null);
 
 /* ---------- view form ---------- */
 const nameOf=async(sel)=>{if(!user)return;const els=[...document.querySelectorAll(sel)];const ids=[...new Set(els.map(s=>s.dataset.u).filter(Boolean))];if(!ids.length)return;const ps=await user.profiles(ids).catch(()=>({}));els.forEach(s=>{if(s.dataset.u)s.textContent=ps?.[s.dataset.u]?.name||(s.textContent&&s.textContent!=='…'?s.textContent:'مستخدم')})};
-const histHtml=h=>(h||[]).slice().reverse().map(x=>`<li><b>${esc(x.act)}</b> · ${esc(new Date(x.at).toLocaleString('ar-EG'))} · <span data-u="${esc(x.by||'')}">${x.by?'…':'—'}</span>${x.ai?' (عن طريق الذكاء الاصطناعي)':''}${x.fields?.length?' — '+esc(x.fields.map(f=>LBL[f]||f).join('، ')):''}</li>`).join('');
+const histHtml=h=>(h||[]).slice().reverse().map(x=>`<li><b>${esc(x.act)}</b> · ${esc(new Date(x.at).toLocaleString('ar-EG'))} · <span data-u="${esc(x.by||'')}">${x.by?'…':'—'}</span>${x.ai?' (بواسطة الذكاء الاصطناعي)':''}${x.fields?.length?' — '+esc(x.fields.map(f=>LBL[f]||f).join('، ')):''}</li>`).join('');
 const stCls=s=>s==='مغلق'?'p-done':s==='قيد التنفيذ'?'p-prog':'p-open';
 async function openView(id){
   const r=byId(id);if(!r)return;const prevId=$('#dView').open?viewId:null;viewId=r.id;
@@ -517,18 +517,18 @@ async function openView(id){
   const imgs=(r.files||[]).map((f,i)=>f.type==='application/pdf'?`<a class="btn sec" href="/_blob/${esc(f.id)}" target="_blank" rel="noopener">فتح PDF (صفحة ${i+1})</a>`:`<a href="/_blob/${esc(f.id)}" target="_blank" rel="noopener" title="فتح بالحجم الكامل"><img src="/_blob/${esc(f.id)}" alt="صفحة ${i+1}" loading="lazy"></a>`).join('');
   const kv=['code','status','date','shift','line','formType','product','batch','inspector'].map(k=>`<div><dt>${k==='code'?'الكود':LBL[k]}</dt><dd>${esc(r[k]||'—')}</dd></div>`).join('');
   const nl=ncOf(r.id);
-  const ncH=`<details open><summary>نقاط عدم المطابقة (${nl.length})</summary>${nl.length?nl.map(n=>`<button class="nci" data-nc="${esc(n.id)}"><span class="pill v-${esc(n.severity)}">${esc(n.severity)}</span><b>${esc(n.point)}</b>${n.value||n.limit?`<span class="mut">${esc(n.value)}${n.limit?' / الحد '+esc(n.limit):''}</span>`:''}<span class="pill ${stCls(n.status)}">${esc(n.status)}</span>${isLate(n)?'<span class="lt">متأخرة</span>':''}</button>`).join(''):'<p class="mut" style="margin:8px 0 0">مفيش نقاط مسجلة على النموذج ده.</p>'}</details>`;
+  const ncH=`<details open><summary>نقاط عدم المطابقة (${nl.length})</summary>${nl.length?nl.map(n=>`<button class="nci" data-nc="${esc(n.id)}"><span class="pill v-${esc(n.severity)}">${esc(n.severity)}</span><b>${esc(n.point)}</b>${n.value||n.limit?`<span class="mut">${esc(n.value)}${n.limit?' / الحد '+esc(n.limit):''}</span>`:''}<span class="pill ${stCls(n.status)}">${esc(n.status)}</span>${isLate(n)?'<span class="lt">متأخرة</span>':''}</button>`).join(''):'<p class="mut" style="margin:8px 0 0">لا توجد نقاط مسجلة على هذا النموذج.</p>'}</details>`;
   const w=wfOf(r),a=approvals[r.id],cur=a&&a.forSubmit===r.submittedAt;
-  const s1=r.submittedAt?`<div class="stp ok"><b>١. مهندس الفحص — أرسل النموذج</b><span><span data-u="${esc(r.submittedBy||'')}">${esc(r.inspector||'—')}</span> · ${esc(fmtT(r.submittedAt))}</span></div>`:`<div class="stp wait"><b>١. مهندس الفحص</b><span>${esc(r.inspector||'')} — لسه مسودة، مااتبعتش للاعتماد</span></div>`;
+  const s1=r.submittedAt?`<div class="stp ok"><b>١. مهندس الفحص — أرسل النموذج</b><span><span data-u="${esc(r.submittedBy||'')}">${esc(r.inspector||'—')}</span> · ${esc(fmtT(r.submittedAt))}</span></div>`:`<div class="stp wait"><b>١. مهندس الفحص</b><span>${esc(r.inspector||'')} — ما زال مسودة ولم يُرسل للاعتماد</span></div>`;
   const s2=w==='معتمد'?`<div class="stp ok"><b>٢. رئيس القسم — معتمد ✓</b><span><span data-u="${esc(a.by||'')}">…</span> · ${esc(fmtT(a.at))}</span>${a.comment?`<q>${esc(a.comment)}</q>`:''}</div>`
     :w==='مرتجع للتعديل'?`<div class="stp ret"><b>٢. رئيس القسم — مرتجع للتعديل</b><span><span data-u="${esc(a.by||'')}">…</span> · ${esc(fmtT(a.at))}</span><q>${esc(a.comment||'')}</q></div>`
-    :w==='بانتظار الاعتماد'?`<div class="stp wait"><b>٢. رئيس القسم — بانتظار المراجعة والاعتماد</b><span>${a&&!cur?'اتعدّل أو اتبعت تاني بعد آخر قرار':'لسه ماتراجعش'}</span></div>`
-    :`<div class="stp"><b>٢. اعتماد رئيس القسم</b><span>بعد ما المهندس يبعت النموذج</span></div>`;
-  const ax=r.deleted?'':w==='بانتظار الاعتماد'&&canApprove?`<div class="apx"><b>مراجعة رئيس القسم</b><textarea id="apC" rows="2" placeholder="ملاحظات المراجعة (مطلوبة لو هترجّع النموذج)"></textarea><div class="row"><button class="btn grn" id="apOk">اعتماد النموذج</button><button class="btn red" id="apRet">إرجاع للمهندس للتعديل</button></div></div>`
-    :(w==='مسودة'||w==='مرتجع للتعديل')?`<div class="apx"><div class="row"><button class="btn" id="apSub">${w==='مسودة'?'إرسال للاعتماد':'إعادة الإرسال للاعتماد'}</button><span class="mut" style="font-size:14px">${w==='مرتجع للتعديل'?'عدّل المطلوب الأول من زر «تعديل»، أو ابعته تاني لو اتصلح.':'هيروح لرئيس القسم يراجعه ويعتمده.'}</span></div></div>`:'';
+    :w==='بانتظار الاعتماد'?`<div class="stp wait"><b>٢. رئيس القسم — بانتظار المراجعة والاعتماد</b><span>${a&&!cur?'عُدّل أو أُعيد إرساله بعد آخر قرار':'لم تتم مراجعته بعد'}</span></div>`
+    :`<div class="stp"><b>٢. اعتماد رئيس القسم</b><span>بعد أن يرسل المهندس النموذج</span></div>`;
+  const ax=r.deleted?'':w==='بانتظار الاعتماد'&&canApprove?`<div class="apx"><b>مراجعة رئيس القسم</b><textarea id="apC" rows="2" placeholder="ملاحظات المراجعة (مطلوبة عند إرجاع النموذج)"></textarea><div class="row"><button class="btn grn" id="apOk">اعتماد النموذج</button><button class="btn red" id="apRet">إرجاع للمهندس للتعديل</button></div></div>`
+    :(w==='مسودة'||w==='مرتجع للتعديل')?`<div class="apx"><div class="row"><button class="btn" id="apSub">${w==='مسودة'?'إرسال للاعتماد':'إعادة الإرسال للاعتماد'}</button><span class="mut" style="font-size:14px">${w==='مرتجع للتعديل'?'أجرِ التعديل المطلوب أولًا من زر «تعديل»، أو أعد إرساله إن تم الإصلاح.':'سيصل إلى رئيس القسم لمراجعته واعتماده.'}</span></div></div>`:'';
   const keepC=prevId===r.id?$('#apC')?.value:'';
-  const wfH=`<div class="wfb">${s1}${s2}${ax}</div>${locked(r)?'<p class="lock">النموذج معتمد ومقفول للتعديل. التعديل لرئيس القسم بس.</p>':''}`;
-  $('#vB').innerHTML=`${r.deleted?'<p class="note" style="display:block">النموذج ده في المحذوفات.</p>':''}${wfH}<div class="vimgs">${imgs||'<p class="mut">مفيش صور مرفقة.</p>'}</div><dl class="kv">${kv}</dl>${ncH}${r.notes?`<details open><summary>ملاحظات / إجراءات</summary><pre class="txt">${esc(r.notes)}</pre></details>`:''}${r.text?`<details><summary>النص المستخرج من النموذج</summary><pre class="txt">${esc(r.text)}</pre></details>`:''}<details><summary>سجل التعديلات (${(r.history||[]).length})</summary><ul class="hist">${histHtml(r.history)}</ul></details>`;
+  const wfH=`<div class="wfb">${s1}${s2}${ax}</div>${locked(r)?'<p class="lock">النموذج معتمد ومقفل للتعديل. التعديل لرئيس القسم فقط.</p>':''}`;
+  $('#vB').innerHTML=`${r.deleted?'<p class="note" style="display:block">هذا النموذج في المحذوفات.</p>':''}${wfH}<div class="vimgs">${imgs||'<p class="mut">لا توجد صور مرفقة.</p>'}</div><dl class="kv">${kv}</dl>${ncH}${r.notes?`<details open><summary>ملاحظات / إجراءات</summary><pre class="txt">${esc(r.notes)}</pre></details>`:''}${r.text?`<details><summary>النص المستخرج من النموذج</summary><pre class="txt">${esc(r.text)}</pre></details>`:''}<details><summary>سجل التعديلات (${(r.history||[]).length})</summary><ul class="hist">${histHtml(r.history)}</ul></details>`;
   $('#vDel').textContent=r.deleted?'استرجاع':'حذف';
   $('#vEdit').style.display=$('#vDel').style.display=locked(r)?'none':'';
   if(keepC&&$('#apC'))$('#apC').value=keepC;
@@ -539,19 +539,19 @@ $('#vB').onclick=async e=>{
   const b=e.target.closest('#apOk,#apRet,#apSub');if(!b)return;const r=byId(viewId);if(!r)return;
   b.disabled=true;
   try{
-    if(b.id==='apSub'){await submitRec(r);toast('اتبعت لرئيس القسم للاعتماد.')}
+    if(b.id==='apSub'){await submitRec(r);toast('تم الإرسال إلى رئيس القسم للاعتماد.')}
     else{const ok=b.id==='apOk',c=$('#apC').value;
-      if(!ok&&!c.trim()){toast('اكتب سبب الإرجاع عشان المهندس يعرف يعدّل إيه.');$('#apC').focus();b.disabled=false;return}
+      if(!ok&&!c.trim()){toast('أدخل سبب الإرجاع ليعرف المهندس المطلوب تعديله.');$('#apC').focus();b.disabled=false;return}
       if(ok&&!await ask(`اعتماد النموذج ${r.code} باسمك؟`)){b.disabled=false;return}
-      await review(r,ok,c);toast(ok?'اتعتمد النموذج.':'اترجع النموذج للمهندس.')}
-  }catch(err){toast(err?.message||'العملية فشلت — تأكد من الصلاحيات.');b.disabled=false}
+      await review(r,ok,c);toast(ok?'تم اعتماد النموذج.':'تمت إعادة النموذج إلى المهندس.')}
+  }catch(err){toast(err?.message||'فشلت العملية — تحقق من الصلاحيات.');b.disabled=false}
 };
 $('#vEdit').onclick=()=>{const r=byId(viewId);$('#dView').close();openEd(r)};
 $('#vAddNc').onclick=()=>openNc(null,byId(viewId));
 $('#vDel').onclick=async()=>{const r=byId(viewId);if(!r||locked(r))return;
-  if(!r.deleted&&!await ask(`حذف النموذج ${r.code}؟\nهيتنقل للمحذوفات ويمكن استرجاعه.`))return;
-  try{await saveRec(r,{deleted:!r.deleted},r.deleted?'استرجاع':'حذف');$('#dView').close();toast(r.deleted?'اترجع النموذج.':'اتنقل للمحذوفات.')}catch{toast('العملية فشلت — تأكد من الصلاحيات.')}};
-$('#vAsk').onclick=()=>{const r=byId(viewId);$('#dView').close();openChat();send(`لخصلي النموذج ${r.code} ونقاط عدم المطابقة بتاعته وقولي إيه محتاج متابعة.`)};
+  if(!r.deleted&&!await ask(`حذف النموذج ${r.code}؟\nسيُنقل إلى المحذوفات ويمكن استرجاعه.`))return;
+  try{await saveRec(r,{deleted:!r.deleted},r.deleted?'استرجاع':'حذف');$('#dView').close();toast(r.deleted?'تم استرجاع النموذج.':'تم النقل إلى المحذوفات.')}catch{toast('فشلت العملية — تحقق من الصلاحيات.')}};
+$('#vAsk').onclick=()=>{const r=byId(viewId);$('#dView').close();openChat();send(`لخّص لي النموذج ${r.code} ونقاط عدم المطابقة الخاصة به، وبيّن ما يحتاج إلى متابعة.`)};
 
 /* ---------- NC dialog ---------- */
 function openNc(id,rec){
@@ -567,17 +567,17 @@ $('#ncSrc').onclick=e=>{if(e.target.id==='nOpenRec'&&ncRec){$('#dNc').close();op
 async function saveNcUI(close){
   if(!db)return toast('الحفظ غير متاح.');
   const f={};NF.forEach(k=>f[k]=$('#n_'+k).value.trim());
-  if(!f.point){$('#nSvSt').textContent='اكتب البند غير المطابق.';return}
+  if(!f.point){$('#nSvSt').textContent='أدخل البند غير المطابق.';return}
   if(close){f.status='مغلق';if(!f.closedAt)f.closedAt=today()}
   if(f.status==='مغلق'&&!f.closedAt)f.closedAt=today();if(f.status!=='مغلق')f.closedAt='';
   try{
     if(ncEditId){const n=ncById(ncEditId);const ch={};NF.forEach(k=>{if(f[k]!==(n[k]||''))ch[k]=f[k]});if(Object.keys(ch).length)await saveNc(n,ch,close?'إغلاق':'تعديل')}
     else await createNc(ncRec||{id:'',code:''},f);
-    learn(f);$('#dNc').close();toast(close?'اتقفلت النقطة.':'اتحفظت النقطة.');
-  }catch{$('#nSvSt').textContent='الحفظ فشل — تأكد من الصلاحيات.'}
+    learn(f);$('#dNc').close();toast(close?'تم إغلاق النقطة.':'تم حفظ النقطة.');
+  }catch{$('#nSvSt').textContent='فشل الحفظ — تحقق من الصلاحيات.'}
 }
 $('#nSave').onclick=()=>saveNcUI(false);$('#nClose').onclick=()=>saveNcUI(true);
-$('#nDel').onclick=async()=>{const n=ncById(ncEditId);if(!n||!await ask(`حذف النقطة ${n.code}؟`))return;try{await saveNc(n,{deleted:true},'حذف');$('#dNc').close();toast('اتحذفت النقطة.')}catch{toast('الحذف فشل.')}};
+$('#nDel').onclick=async()=>{const n=ncById(ncEditId);if(!n||!await ask(`حذف النقطة ${n.code}؟`))return;try{await saveNc(n,{deleted:true},'حذف');$('#dNc').close();toast('تم حذف النقطة.')}catch{toast('فشل الحذف.')}};
 
 /* ---------- NC register ---------- */
 function renderNc(){
@@ -586,12 +586,12 @@ function renderNc(){
   const act=[nfilt.q&&'بحث: '+nfilt.q,nfilt.status,nfilt.openOnly&&'المفتوحة',nfilt.category,nfilt.severity,nfilt.line,nfilt.product,nfilt.owner,nfilt.recordId&&'نموذج '+nfilt.recordId,nfilt.from&&'من '+nfilt.from,nfilt.to&&'إلى '+nfilt.to,nfilt.late&&'المتأخرة'].filter(Boolean);
   $('#ncnt').innerHTML=`<span>${list.length} نقطة · ${list.filter(n=>n.status!=='مغلق').length} مفتوحة · ${list.filter(isLate).length} متأخرة</span>`+act.map(a=>`<span class="chip">${esc(a)}</span>`).join('');
   const miss=records.filter(r=>!r.deleted&&r.status==='غير مطابق'&&!ncOf(r.id).length).length;
-  const nn=$('#nNote');nn.style.display=miss?'flex':'none';nn.innerHTML=miss?`<span>فيه ${miss} نموذج حالته «غير مطابق» ومفيش عليه نقاط مسجلة.</span><button id="nMiss">اعرضهم</button>`:'';
+  const nn=$('#nNote');nn.style.display=miss?'flex':'none';nn.innerHTML=miss?`<span>يوجد ${miss} نموذج حالته «غير مطابق» دون نقاط مسجلة.</span><button id="nMiss">عرضها</button>`:'';
   const H=['الكود','التاريخ','النموذج','الخط','المنتج / التشغيلة','البند','التصنيف','الخطورة','القراءة / الحد','المسؤول','الموعد','الحالة','أيام'];
   $('#nTb').innerHTML=list.length?`<thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${list.slice(0,400).map(n=>{const c=(l,v,cls='')=>`<td data-l="${l}" class="${cls}">${v}</td>`;
     return `<tr data-nc="${esc(n.id)}">${c(H[0],esc(n.code),'nw code')}${c(H[1],esc(n.date),'nw')}${c(H[2],esc(n.recordCode||'—'),'nw')}${c(H[3],esc(n.line))}${c(H[4],esc(n.product)+(n.batch?' · '+esc(n.batch):''))}${c(H[5],'<b>'+esc(n.point)+'</b>')}${c(H[6],esc(n.category))}${c(H[7],`<span class="pill v-${esc(n.severity)}">${esc(n.severity)}</span>`)}${c(H[8],esc(n.value)+(n.limit?' / '+esc(n.limit):''))}${c(H[9],esc(n.owner))}${c(H[10],esc(n.due)+(isLate(n)?' <span class="lt">متأخرة</span>':''),'nw')}${c(H[11],`<span class="pill ${stCls(n.status)}">${esc(n.status)}</span>`)}${c(H[12],openDays(n),'n')}</tr>`}).join('')}</tbody>`:'';
   $('#nState').style.display=list.length?'none':'block';
-  $('#nState').innerHTML=ncs.length?'<b>مفيش نتائج</b>غيّر الفلاتر أو كلمة البحث.':'<b>مفيش نقاط عدم مطابقة لسه</b>النقاط بتتسجل من نموذج الجودة: الذكاء الاصطناعي بيطلعها من الصورة، أو تضيفها بإيدك.';
+  $('#nState').innerHTML=ncs.length?'<b>لا توجد نتائج</b>غيّر المرشحات أو كلمة البحث.':'<b>لا توجد نقاط عدم مطابقة حتى الآن</b>تُسجَّل النقاط من نموذج الجودة: يستخرجها الذكاء الاصطناعي من الصورة، أو تضيفها يدويًا.';
 }
 $('#nNote').onclick=e=>{if(e.target.id==='nMiss')setUI({noNc:true})};
 $('#nTb').onclick=e=>{const id=e.target.closest('tr[data-nc]')?.dataset.nc;if(id)openNc(id)};
@@ -614,7 +614,7 @@ function anStats(){
   if(!start){const d=new Date(end+'T00:00');d.setMonth(d.getMonth()-11);start=ymd(d)}
   const months=[];for(let d=new Date(start.slice(0,7)+'-01T00:00');ymd(d).slice(0,7)<=end.slice(0,7)&&months.length<36;d.setMonth(d.getMonth()+1))months.push(ymd(d).slice(0,7));
   const byM={};list.forEach(n=>{const m=(n.date||'').slice(0,7);byM[m]=(byM[m]||0)+1});
-  const age=[['0–7 أيام',0,7],['8–30 يوم',8,30],['31–60 يوم',31,60],['أكتر من 60 يوم',61,1e9]].map(([l,a,b])=>[l,open.filter(n=>{const d=openDays(n);return d>=a&&d<=b}).length]);
+  const age=[['0–7 أيام',0,7],['8–30 يومًا',8,30],['31–60 يومًا',31,60],['أكثر من 60 يومًا',61,1e9]].map(([l,a,b])=>[l,open.filter(n=>{const d=openDays(n);return d>=a&&d<=b}).length]);
   return{f,list,recs,open,closed,late:list.filter(isLate),avg,months,byM,
     ncForms:recs.filter(r=>r.status==='غير مطابق').length,
     byCat:countBy(list,n=>n.category),byLine:countBy(list,n=>n.line),byProd:countBy(list,n=>n.product).slice(0,10),byShift:countBy(list,n=>n.shift),
@@ -623,7 +623,7 @@ function anStats(){
 const SEVC={'حرج':'var(--nc)','رئيسي':'var(--rv)','بسيط':'var(--mut)'};
 function hrows(el,rows,{pareto,color}={}){
   const total=rows.reduce((s,r)=>s+r[1],0);
-  if(!total){el.innerHTML='<p class="mut">مفيش بيانات في الفترة دي.</p>';return}
+  if(!total){el.innerHTML='<p class="mut">لا توجد بيانات في هذه الفترة.</p>';return}
   const max=Math.max(...rows.map(r=>r[1]));let cum=0,cut=false;
   el.innerHTML=rows.map(([k,v],i)=>{cum+=v;const pc=Math.round(cum/total*100);let sep='';
     if(pareto&&!cut&&pc>=80&&i<rows.length-1){cut=true;sep=`<div class="p80">${i+1} من ${rows.length} تصنيفات = ${pc}% من النقاط</div>`}
@@ -632,7 +632,7 @@ function hrows(el,rows,{pareto,color}={}){
 function renderAn(){
   if(!loaded)return;
   const s=anStats(),n=s.list.length;
-  $('#aSub').textContent=`${s.f.from||'من البداية'} → ${s.f.to||'النهارده'}${s.f.line?' · '+s.f.line:''}${s.f.product?' · '+s.f.product:''} · ${s.recs.length} نموذج`;
+  $('#aSub').textContent=`${s.f.from||'من البداية'} → ${s.f.to||'اليوم'}${s.f.line?' · '+s.f.line:''}${s.f.product?' · '+s.f.product:''} · ${s.recs.length} نموذج`;
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   $('#aK').innerHTML=[[n,'إجمالي النقاط',''],[s.open.length,'مفتوحة',''],[s.late.length,'متأخرة عن موعدها',s.late.length?'bad':''],[pct(s.closed.length,n),'نسبة الإغلاق',''],[s.avg??'—','متوسط أيام الإغلاق',''],[pct(s.ncForms,s.recs.length),'نسبة النماذج غير المطابقة',''],[s.bySev[0][1],'نقاط حرجة',s.bySev[0][1]?'bad':'']]
     .map(([v,l,c])=>`<div class="kt ${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -643,44 +643,44 @@ function renderAn(){
 }
 let aCtl=null;
 $('#aAi').onclick=async()=>{
-  if(!sample)return toast('الذكاء الاصطناعي غير متاح في العرض ده.');
+  if(!sample)return toast('الذكاء الاصطناعي غير متاح في هذا العرض.');
   if(aCtl){aCtl.abort();return}
-  const s=anStats();if(!s.list.length)return toast('مفيش نقاط في الفترة دي للتحليل.');
+  const s=anStats();if(!s.list.length)return toast('لا توجد نقاط في هذه الفترة للتحليل.');
   const data={period:[s.f.from||'البداية',s.f.to||today()],line:s.f.line||'الكل',product:s.f.product||'الكل',forms:s.recs.length,ncForms:s.ncForms,ncPoints:s.list.length,open:s.open.length,late:s.late.length,closed:s.closed.length,avgCloseDays:s.avg,monthly:s.months.map(m=>[m,s.byM[m]||0]),byCategory:s.byCat,byLine:s.byLine,byProduct:s.byProd,byShift:s.byShift,bySeverity:s.bySev,openAging:s.age,
     samplePoints:s.list.slice(0,60).map(n=>({date:n.date,line:n.line,product:n.product,point:n.point,category:n.category,severity:n.severity,value:n.value,limit:n.limit,status:n.status,capa:(n.capa||'').slice(0,80)}))};
-  const p=`أنت محلل جودة وسلامة غذاء في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). دي إحصائيات نقاط عدم المطابقة من نماذج الجودة على خطوط الإنتاج (JSON):
+  const p=`أنت محلل جودة وسلامة غذاء في مصنع أغذية مجمدة (إسماعيلية فروزن فودز). هذه إحصائيات نقاط عدم المطابقة من نماذج الجودة على خطوط الإنتاج (JSON):
 ${JSON.stringify(data)}
-اكتب تحليل مختصر وعملي بالعربي المصري، من غير Markdown تقيل (عناوين قصيرة وسطور تبدأ بـ "-"):
+اكتب تحليلًا موجزًا وعمليًا بالعربية الفصحى، دون تنسيق Markdown ثقيل (عناوين قصيرة وسطور تبدأ بـ "-"):
 1) الخلاصة في سطرين.
-2) أهم الملاحظات: باريتو (التصنيفات اللي بتمثل 80%)، الاتجاه الشهري (زيادة/نقصان)، أي خط أو منتج أو وردية مميزين، النقاط الحرجة والمتأخرة.
-3) أسباب جذرية محتملة تستاهل تتحقق (وقول إنها احتمالات).
+2) أهم الملاحظات: باريتو (التصنيفات التي تمثل 80%)، الاتجاه الشهري (زيادة/نقصان)، أي خط أو منتج أو وردية لافتة، النقاط الحرجة والمتأخرة.
+3) أسباب جذرية محتملة تستحق التحقق (مع التنويه بأنها احتمالات).
 4) توصيات وإجراءات تصحيحية ووقائية محددة بالأولوية.
-5) مؤشرات تتابعها الشهر الجاي.
-اعتمد على الأرقام دي بس ومتخترعش أرقام.`;
-  const box=$('#aAiBox'),t=$('#aAiT');box.hidden=false;t.textContent='بيحلل البيانات…';$('#aAi').textContent='إيقاف';aCtl=new AbortController();
-  try{const r=await sample(p,{signal:aCtl.signal,cache:false,onText:({text})=>t.textContent=text});t.textContent=r.text+(r.truncated?'\n…(اتقطع)':'')}
-  catch(e){t.textContent=e?.code==='cancelled'?(e.text||'اتوقف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
+5) مؤشرات للمتابعة في الشهر القادم.
+اعتمد على هذه الأرقام فقط ولا تختلق أرقامًا.`;
+  const box=$('#aAiBox'),t=$('#aAiT');box.hidden=false;t.textContent='جارٍ تحليل البيانات…';$('#aAi').textContent='إيقاف';aCtl=new AbortController();
+  try{const r=await sample(p,{signal:aCtl.signal,cache:false,onText:({text})=>t.textContent=text});t.textContent=r.text+(r.truncated?'\n…(انقطع الرد)':'')}
+  catch(e){t.textContent=e?.code==='cancelled'?(e.text||'تم الإيقاف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
   finally{aCtl=null;$('#aAi').textContent='تحليل وتوصيات بالذكاء الاصطناعي'}
 };
 
 /* ---------- settings ---------- */
 $('#bSet').onclick=()=>{$('#lists').innerHTML=Object.entries(LISTS).map(([k,l])=>`<label>${l}<textarea id="L_${k}">${esc((settings[k]||[]).join('\n'))}</textarea></label>`).join('');$('#dSet').showModal()};
 $('#bSaveSet').onclick=async()=>{if(!db)return toast('الحفظ غير متاح.');const s={};Object.keys(LISTS).forEach(k=>s[k]=[...new Set($('#L_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean))]);
-  try{await db.doc('settings/main').set(s);settings=s;fillLists();renderAll();$('#dSet').close();toast('اتحفظت القوائم.')}catch{toast('الحفظ فشل — القوائم لرئيس القسم بس.')}};
+  try{await db.doc('settings/main').set(s);settings=s;fillLists();renderAll();$('#dSet').close();toast('تم حفظ القوائم.')}catch{toast('فشل الحفظ — تعديل القوائم لرئيس القسم فقط.')}};
 
 /* ---------- export ---------- */
 const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
 async function saveCsv(name,rows){
-  if(!dl)return toast('التنزيل غير متاح في العرض ده.');
+  if(!dl)return toast('التنزيل غير متاح في هذا العرض.');
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   try{await dl.save({filename:name,data:new Blob([csv],{type:'text/csv;charset=utf-8'})})}
-  catch{try{await dl.save({filename:name,data:csv})}catch{toast('التنزيل اتلغى أو مش متاح.')}}
+  catch{try{await dl.save({filename:name,data:csv})}catch{toast('أُلغي التنزيل أو أنه غير متاح.')}}
 }
-$('#bCsv').onclick=async()=>{const l=filtered();if(!l.length)return toast('مفيش بيانات للتصدير.');const c=['code','date','shift','line','formType','product','batch','inspector','status','notes'];
+$('#bCsv').onclick=async()=>{const l=filtered();if(!l.length)return toast('لا توجد بيانات للتصدير.');const c=['code','date','shift','line','formType','product','batch','inspector','status','notes'];
   const ids=[...new Set(l.flatMap(r=>[r.submittedBy,approvals[r.id]?.by]).filter(Boolean))];
   const ps=user&&ids.length?await user.profiles(ids).catch(()=>({})):{};const nm=id=>id?(ps?.[id]?.name||''):'';
   saveCsv('quality-archive-'+today()+'.csv',[[...c.map(k=>k==='code'?'الكود':LBL[k]),'عدد الصفحات','نقاط عدم المطابقة','مرحلة الاعتماد','أرسله','وقت الإرسال','قرار رئيس القسم بواسطة','وقت القرار','ملاحظة الاعتماد'],...l.map(r=>{const a=approvals[r.id],cur=a&&a.forSubmit===r.submittedAt;return[...c.map(k=>r[k]),(r.files||[]).length,ncOf(r.id).length,wfOf(r),nm(r.submittedBy),fmtT(r.submittedAt),cur?nm(a.by):'',cur?fmtT(a.at):'',cur?a.comment:'']})])};
-$('#nCsv').onclick=()=>{const l=ncFiltered();if(!l.length)return toast('مفيش بيانات للتصدير.');const c=['date','line','shift','product','batch','point','category','severity','value','limit','qty','correction','capa','owner','due','status','closedAt','verification'];
+$('#nCsv').onclick=()=>{const l=ncFiltered();if(!l.length)return toast('لا توجد بيانات للتصدير.');const c=['date','line','shift','product','batch','point','category','severity','value','limit','qty','correction','capa','owner','due','status','closedAt','verification'];
   saveCsv('nc-register-'+today()+'.csv',[['الكود','كود النموذج','نوع النموذج',...c.map(k=>LBL[k]),'أيام مفتوحة','متأخرة'],...l.map(n=>[n.code,n.recordCode,n.formType,...c.map(k=>n[k]),openDays(n),isLate(n)?'نعم':''])])};
 
 /* ---------- AI assistant ---------- */
@@ -689,115 +689,115 @@ const nbrief=n=>({id:n.id,code:n.code,recordCode:n.recordCode,date:n.date,line:n
 const S=v=>v==null?'':String(v);
 const toFilt=i=>({q:S(i.query),formType:S(i.formType),line:S(i.line),shift:S(i.shift),status:STATUSES.includes(i.status)?i.status:'',wf:WF.includes(i.approval)?i.approval:'',product:S(i.product),batch:S(i.batch),inspector:S(i.inspector),from:S(i.dateFrom),to:S(i.dateTo),deleted:!!i.deleted,loose:true});
 const toNFilt=i=>({q:S(i.query),status:NST.includes(i.status)?i.status:'',category:S(i.category),severity:SEV.includes(i.severity)?i.severity:'',line:S(i.line),product:S(i.product),owner:S(i.owner),recordId:S(i.record),from:S(i.dateFrom),to:S(i.dateTo),late:!!i.late,openOnly:!!i.openOnly,loose:true});
-const FP={query:{type:'string',description:'كلمات بحث حرة في كل الحقول ونص النموذج'},formType:{type:'string'},line:{type:'string'},shift:{type:'string'},status:{type:'string',enum:STATUSES},approval:{type:'string',enum:WF,description:'مرحلة الاعتماد'},product:{type:'string'},batch:{type:'string'},inspector:{type:'string',description:'مهندس الفحص'},dateFrom:{type:'string',description:'YYYY-MM-DD'},dateTo:{type:'string',description:'YYYY-MM-DD'},deleted:{type:'boolean'}};
-const NP={query:{type:'string'},status:{type:'string',enum:NST},openOnly:{type:'boolean',description:'المفتوحة وقيد التنفيذ'},category:{type:'string'},severity:{type:'string',enum:SEV},line:{type:'string'},product:{type:'string'},owner:{type:'string'},record:{type:'string',description:'id أو كود النموذج'},dateFrom:{type:'string'},dateTo:{type:'string'},late:{type:'boolean',description:'المتأخرة عن موعد الإغلاق بس'}};
+const FP={query:{type:'string',description:'كلمات بحث حرة في جميع الحقول ونص النموذج'},formType:{type:'string'},line:{type:'string'},shift:{type:'string'},status:{type:'string',enum:STATUSES},approval:{type:'string',enum:WF,description:'مرحلة الاعتماد'},product:{type:'string'},batch:{type:'string'},inspector:{type:'string',description:'مهندس الفحص'},dateFrom:{type:'string',description:'YYYY-MM-DD'},dateTo:{type:'string',description:'YYYY-MM-DD'},deleted:{type:'boolean'}};
+const NP={query:{type:'string'},status:{type:'string',enum:NST},openOnly:{type:'boolean',description:'المفتوحة وقيد التنفيذ'},category:{type:'string'},severity:{type:'string',enum:SEV},line:{type:'string'},product:{type:'string'},owner:{type:'string'},record:{type:'string',description:'id أو كود النموذج'},dateFrom:{type:'string'},dateTo:{type:'string'},late:{type:'boolean',description:'المتأخرة عن موعد الإغلاق فقط'}};
 const cst=t=>$('#cst').textContent=t;
 const TOOLS=[
- {name:'search_records',description:'يبحث في أرشيف نماذج الجودة. يرجع العدد وأول 40 نتيجة مختصرة. show=true يعرض النتائج في شاشة الأرشيف قدام المستخدم.',inputSchema:{type:'object',properties:{...FP,show:{type:'boolean'}}},
-  execute(i){cst('بيدوّر في الأرشيف…');const f=toFilt(i),l=filtered(f);if(i.show){setUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,40).map(brief)}}},
- {name:'search_ncs',description:'يبحث في سجل نقاط عدم المطابقة. يرجع العدد وأول 50 نقطة مختصرة. show=true يعرضها في شاشة سجل عدم المطابقة.',inputSchema:{type:'object',properties:{...NP,show:{type:'boolean'}}},
-  execute(i){cst('بيدوّر في سجل عدم المطابقة…');const f=toNFilt(i),l=ncFiltered(f).filter(n=>!f.openOnly||n.status!=='مغلق');if(i.show){setNcUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,50).map(nbrief)}}},
- {name:'get_item',description:'يرجع كل بيانات نموذج (بالكود QF- أو id) أو نقطة عدم مطابقة (بالكود NC- أو id)، بما فيها النص المستخرج وسجل التعديلات.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
-  execute(i){const r=byId(i.id);if(r)return{type:'form',...brief(r),notes:r.notes,text:(r.text||'').slice(0,4000),ncs:ncOf(r.id).map(nbrief)};const n=ncById(i.id);if(n)return{type:'nc',...nbrief(n),qty:n.qty,correction:n.correction,capa:n.capa,closedAt:n.closedAt,verification:n.verification,history:(n.history||[]).slice(-8).map(h=>({at:new Date(h.at).toISOString(),act:h.act,fields:h.fields}))};throw new Error('مش موجود')}},
- {name:'update_records',description:'يعدّل حقول نموذج أو أكتر: formType, line, shift, date (YYYY-MM-DD), product, batch, inspector, status (مطابق/غير مطابق/تحت المراجعة), notes, text. أكتر من 3 نماذج بيحتاج موافقة المستخدم.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},changes:{type:'object'}},required:['ids','changes']},
+ {name:'search_records',description:'يبحث في أرشيف نماذج الجودة ويعيد العدد وأول 40 نتيجة مختصرة. show=true يعرض النتائج في شاشة الأرشيف أمام المستخدم.',inputSchema:{type:'object',properties:{...FP,show:{type:'boolean'}}},
+  execute(i){cst('جارٍ البحث في الأرشيف…');const f=toFilt(i),l=filtered(f);if(i.show){setUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,40).map(brief)}}},
+ {name:'search_ncs',description:'يبحث في سجل نقاط عدم المطابقة ويعيد العدد وأول 50 نقطة مختصرة. show=true يعرضها في شاشة سجل عدم المطابقة.',inputSchema:{type:'object',properties:{...NP,show:{type:'boolean'}}},
+  execute(i){cst('جارٍ البحث في سجل عدم المطابقة…');const f=toNFilt(i),l=ncFiltered(f).filter(n=>!f.openOnly||n.status!=='مغلق');if(i.show){setNcUI(f);if(innerWidth<600)closeChat()}return{total:l.length,items:l.slice(0,50).map(nbrief)}}},
+ {name:'get_item',description:'يعيد كل بيانات نموذج (بالكود QF- أو id) أو نقطة عدم مطابقة (بالكود NC- أو id)، بما فيها النص المستخرج وسجل التعديلات.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute(i){const r=byId(i.id);if(r)return{type:'form',...brief(r),notes:r.notes,text:(r.text||'').slice(0,4000),ncs:ncOf(r.id).map(nbrief)};const n=ncById(i.id);if(n)return{type:'nc',...nbrief(n),qty:n.qty,correction:n.correction,capa:n.capa,closedAt:n.closedAt,verification:n.verification,history:(n.history||[]).slice(-8).map(h=>({at:new Date(h.at).toISOString(),act:h.act,fields:h.fields}))};throw new Error('غير موجود')}},
+ {name:'update_records',description:'يعدّل حقول نموذج أو أكثر: formType, line, shift, date (YYYY-MM-DD), product, batch, inspector, status (مطابق/غير مطابق/تحت المراجعة), notes, text. أكثر من 3 نماذج يتطلب موافقة المستخدم.',inputSchema:{type:'object',properties:{ids:{type:'array',items:{type:'string'}},changes:{type:'object'}},required:['ids','changes']},
   async execute(i){const ch={};for(const k of FIELDS)if(i.changes&&i.changes[k]!=null)ch[k]=S(i.changes[k]).trim();
-   if(!Object.keys(ch).length)throw new Error('مفيش حقول صالحة');if(ch.status&&!STATUSES.includes(ch.status))throw new Error('الحالة لازم: '+STATUSES.join(' / '));if(ch.date&&!/^\d{4}-\d{2}-\d{2}$/.test(ch.date))throw new Error('التاريخ YYYY-MM-DD');
-   const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('مش موجود: '+miss.join(', '));
-   const lk=rs.filter(locked);if(lk.length)throw new Error('معتمد ومقفول (التعديل لرئيس القسم بس): '+lk.map(r=>r.code).join(', '));
-   if(rs.length>3&&!await ask(`المساعد عايز يعدّل ${rs.length} نماذج:\n${Object.entries(ch).map(([k,v])=>LBL[k]+' ← '+v).join('\n')}\nموافق؟`))return'المستخدم رفض';
-   cst('بيحفظ…');for(const r of rs){const c={...ch};let act='تعديل';if(wfOf(r)==='معتمد'){c.submittedAt=Date.now();c.submittedBy=me;act='تعديل بعد الاعتماد (يحتاج اعتماد جديد)'}await saveRec(r,c,act,true)}learn(ch);return{updated:rs.map(r=>r.code)}}},
- {name:'workflow',description:'مسار الاعتماد: action=submit يبعت النماذج لرئيس القسم (مرحلة مهندس الفحص)، approve يعتمدها، return يرجّعها للمهندس مع comment إجباري. approve/return لرئيس القسم بس وبيطلب تأكيد المستخدم دايماً.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['submit','approve','return']},ids:{type:'array',items:{type:'string'}},comment:{type:'string'}},required:['action','ids']},
-  async execute(i){const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('مش موجود: '+miss.join(', '));
-   if(i.action==='submit'){if(rs.length>3&&!await ask(`المساعد عايز يبعت ${rs.length} نماذج للاعتماد. موافق؟`))return'المستخدم رفض';const out=[];for(const r of rs){try{const x=await submitRec(r,true);out.push({code:r.code,ok:x!=='already',note:x==='already'?'بانتظار الاعتماد أصلاً':''})}catch(e){out.push({code:r.code,error:e.message})}}return out}
-   if(!canApprove)throw new Error('الاعتماد والإرجاع لرئيس القسم بس.');
-   const ok=i.action==='approve',c=S(i.comment).trim();if(!ok&&!c)throw new Error('الإرجاع محتاج comment بالسبب');
-   if(!await ask(`${ok?'اعتماد':'إرجاع'} ${rs.length} نموذج باسمك:\n${rs.map(r=>r.code+' – '+(r.formType||'')).join('\n')}${c?'\nالملاحظة: '+c:''}\nموافق؟`))return'المستخدم رفض';
-   const out=[];cst('بيسجّل القرار…');for(const r of rs){try{await review(r,ok,c,true);out.push({code:r.code,ok:true})}catch(e){out.push({code:r.code,error:e.message})}}return out}},
- {name:'save_ncs',description:'ينشئ أو يعدّل نقاط عدم مطابقة. لكل عنصر: id (للتعديل) أو record (كود النموذج للإنشاء)، و fields من: point, category, severity (حرج/رئيسي/بسيط), value, limit, qty, product, batch, line, shift, date, correction, capa, owner, due, status (مفتوح/قيد التنفيذ/مغلق), closedAt, verification. الإغلاق: status=مغلق. أكتر من 3 عناصر بيحتاج موافقة.',inputSchema:{type:'object',properties:{items:{type:'array',items:{type:'object',properties:{id:{type:'string'},record:{type:'string'},fields:{type:'object'}}}}},required:['items']},
-  async execute(i){const items=[].concat(i.items||[]);if(!items.length)throw new Error('مفيش عناصر');
-   if(items.length>3&&!await ask(`المساعد عايز يسجل/يعدّل ${items.length} نقاط عدم مطابقة. موافق؟`))return'المستخدم رفض';
-   const out=[];cst('بيحفظ نقاط عدم المطابقة…');
+   if(!Object.keys(ch).length)throw new Error('لا توجد حقول صالحة');if(ch.status&&!STATUSES.includes(ch.status))throw new Error('يجب أن تكون الحالة: '+STATUSES.join(' / '));if(ch.date&&!/^\d{4}-\d{2}-\d{2}$/.test(ch.date))throw new Error('التاريخ YYYY-MM-DD');
+   const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('غير موجود: '+miss.join(', '));
+   const lk=rs.filter(locked);if(lk.length)throw new Error('معتمد ومقفول (التعديل لرئيس القسم فقط): '+lk.map(r=>r.code).join(', '));
+   if(rs.length>3&&!await ask(`يريد المساعد تعديل ${rs.length} نماذج:\n${Object.entries(ch).map(([k,v])=>LBL[k]+' ← '+v).join('\n')}\nهل توافق؟`))return'رفض المستخدم';
+   cst('جارٍ الحفظ…');for(const r of rs){const c={...ch};let act='تعديل';if(wfOf(r)==='معتمد'){c.submittedAt=Date.now();c.submittedBy=me;act='تعديل بعد الاعتماد (يحتاج اعتماد جديد)'}await saveRec(r,c,act,true)}learn(ch);return{updated:rs.map(r=>r.code)}}},
+ {name:'workflow',description:'مسار الاعتماد: action=submit يرسل النماذج إلى رئيس القسم (مرحلة مهندس الفحص)، approve يعتمدها، return يعيدها إلى المهندس مع comment إلزامي. approve/return لرئيس القسم فقط ويتطلبان تأكيد المستخدم دائمًا.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['submit','approve','return']},ids:{type:'array',items:{type:'string'}},comment:{type:'string'}},required:['action','ids']},
+  async execute(i){const ids=[].concat(i.ids||[]),rs=ids.map(byId),miss=ids.filter((x,n)=>!rs[n]);if(miss.length)throw new Error('غير موجود: '+miss.join(', '));
+   if(i.action==='submit'){if(rs.length>3&&!await ask(`يريد المساعد إرسال ${rs.length} نماذج للاعتماد. هل توافق؟`))return'رفض المستخدم';const out=[];for(const r of rs){try{const x=await submitRec(r,true);out.push({code:r.code,ok:x!=='already',note:x==='already'?'بانتظار الاعتماد أصلًا':''})}catch(e){out.push({code:r.code,error:e.message})}}return out}
+   if(!canApprove)throw new Error('الاعتماد والإرجاع لرئيس القسم فقط.');
+   const ok=i.action==='approve',c=S(i.comment).trim();if(!ok&&!c)throw new Error('يتطلب الإرجاع comment يبيّن السبب');
+   if(!await ask(`${ok?'اعتماد':'إرجاع'} ${rs.length} نموذجًا باسمك:\n${rs.map(r=>r.code+' – '+(r.formType||'')).join('\n')}${c?'\nالملاحظة: '+c:''}\nهل توافق؟`))return'رفض المستخدم';
+   const out=[];cst('جارٍ تسجيل القرار…');for(const r of rs){try{await review(r,ok,c,true);out.push({code:r.code,ok:true})}catch(e){out.push({code:r.code,error:e.message})}}return out}},
+ {name:'save_ncs',description:'ينشئ نقاط عدم مطابقة أو يعدّلها. لكل عنصر: id (للتعديل) أو record (كود النموذج للإنشاء)، و fields من: point, category, severity (حرج/رئيسي/بسيط), value, limit, qty, product, batch, line, shift, date, correction, capa, owner, due, status (مفتوح/قيد التنفيذ/مغلق), closedAt, verification. الإغلاق: status=مغلق. أكثر من 3 عناصر يتطلب موافقة.',inputSchema:{type:'object',properties:{items:{type:'array',items:{type:'object',properties:{id:{type:'string'},record:{type:'string'},fields:{type:'object'}}}}},required:['items']},
+  async execute(i){const items=[].concat(i.items||[]);if(!items.length)throw new Error('لا توجد عناصر');
+   if(items.length>3&&!await ask(`يريد المساعد تسجيل/تعديل ${items.length} نقاط عدم مطابقة. هل توافق؟`))return'رفض المستخدم';
+   const out=[];cst('جارٍ حفظ نقاط عدم المطابقة…');
    for(const it of items){const f={};for(const k of NF)if(it.fields&&it.fields[k]!=null)f[k]=S(it.fields[k]).trim();
     if(f.severity&&!SEV.includes(f.severity))throw new Error('الخطورة: '+SEV.join(' / '));if(f.status&&!NST.includes(f.status))throw new Error('الحالة: '+NST.join(' / '));
     if(f.status==='مغلق'&&!f.closedAt)f.closedAt=today();
-    if(it.id){const n=ncById(it.id);if(!n){out.push({id:it.id,error:'مش موجودة'});continue}await saveNc(n,f,f.status==='مغلق'?'إغلاق':'تعديل',true);out.push({updated:n.code})}
-    else{const r=byId(it.record);if(!r){out.push({record:it.record,error:'النموذج مش موجود'});continue}if(!f.point){out.push({error:'point مطلوب'});continue}const d=await createNc(r,f,true);out.push({created:d.point,record:r.code})}
+    if(it.id){const n=ncById(it.id);if(!n){out.push({id:it.id,error:'غير موجودة'});continue}await saveNc(n,f,f.status==='مغلق'?'إغلاق':'تعديل',true);out.push({updated:n.code})}
+    else{const r=byId(it.record);if(!r){out.push({record:it.record,error:'النموذج غير موجود'});continue}if(!f.point){out.push({error:'point مطلوب'});continue}const d=await createNc(r,f,true);out.push({created:d.point,record:r.code})}
     await learn(f)}return out}},
- {name:'delete_item',description:'يحذف نموذج (يتنقل للمحذوفات، restore=true يرجعه) أو نقطة عدم مطابقة. بيطلب موافقة المستخدم.',inputSchema:{type:'object',properties:{id:{type:'string'},restore:{type:'boolean'}},required:['id']},
-  async execute(i){const r=byId(i.id),n=r?null:ncById(i.id);const x=r||n;if(!x)throw new Error('مش موجود');
-   if(r&&locked(r))throw new Error('النموذج معتمد ومقفول؛ الحذف لرئيس القسم بس');
-   if(!i.restore&&!await ask(`المساعد عايز يحذف ${x.code}. موافق؟`))return'المستخدم رفض';
+ {name:'delete_item',description:'يحذف نموذجًا (يُنقل إلى المحذوفات، restore=true يستعيده) أو نقطة عدم مطابقة. يتطلب موافقة المستخدم.',inputSchema:{type:'object',properties:{id:{type:'string'},restore:{type:'boolean'}},required:['id']},
+  async execute(i){const r=byId(i.id),n=r?null:ncById(i.id);const x=r||n;if(!x)throw new Error('غير موجود');
+   if(r&&locked(r))throw new Error('النموذج معتمد ومقفل؛ الحذف لرئيس القسم فقط');
+   if(!i.restore&&!await ask(`يريد المساعد حذف ${x.code}. هل توافق؟`))return'رفض المستخدم';
    await (r?saveRec:saveNc)(x,{deleted:!i.restore},i.restore?'استرجاع':'حذف',true);return{ok:true,code:x.code}}},
  {name:'update_lists',description:'يعدّل قوائم البرنامج: formTypes, lines, shifts, products, inspectors, ncCats (تصنيفات عدم المطابقة). add / remove / rename {from,to}.',inputSchema:{type:'object',properties:{list:{type:'string',enum:Object.keys(LISTS)},add:{type:'array',items:{type:'string'}},remove:{type:'array',items:{type:'string'}},rename:{type:'object',properties:{from:{type:'string'},to:{type:'string'}}}},required:['list']},
   async execute(i){const k=i.list;if(!LISTS[k])throw new Error('قائمة غير معروفة');const s=structuredClone(settings);let a=s[k]||[];
    if(i.rename?.from&&i.rename?.to)a=a.map(x=>x===i.rename.from?S(i.rename.to):x);
    for(const x of i.remove||[])a=a.filter(y=>y!==x);for(const x of i.add||[])if(x&&!a.includes(S(x)))a.push(S(x));
    s[k]=a;await db.doc('settings/main').set(s);settings=s;fillLists();return{list:k,items:a}}},
- {name:'stats',description:'إحصائيات مجمعة. target=forms (النماذج) أو ncs (نقاط عدم المطابقة). groupBy: formType, line, shift, status, inspector, product, month، ولـ ncs كمان: category, severity, owner. نفس فلاتر البحث.',inputSchema:{type:'object',properties:{target:{type:'string',enum:['forms','ncs']},groupBy:{type:'string'},...FP,...NP,status:{type:'string',description:'forms: مطابق/غير مطابق/تحت المراجعة — ncs: مفتوح/قيد التنفيذ/مغلق'}},required:['target','groupBy']},
+ {name:'stats',description:'إحصائيات مجمّعة. target=forms (النماذج) أو ncs (نقاط عدم المطابقة). groupBy: formType, line, shift, status, inspector, product, month، ولـ ncs أيضًا: category, severity, owner. بنفس مرشحات البحث.',inputSchema:{type:'object',properties:{target:{type:'string',enum:['forms','ncs']},groupBy:{type:'string'},...FP,...NP,status:{type:'string',description:'forms: مطابق/غير مطابق/تحت المراجعة — ncs: مفتوح/قيد التنفيذ/مغلق'}},required:['target','groupBy']},
   execute(i){const l=i.target==='ncs'?ncFiltered(toNFilt(i)).filter(n=>!i.openOnly||n.status!=='مغلق'):filtered(toFilt(i));const g=i.groupBy;
    return{total:l.length,groups:countBy(l,x=>g==='month'?(x.date||'').slice(0,7):x[g])}}},
- {name:'open_item',description:'يفتح نموذج أو نقطة عدم مطابقة على الشاشة بالتفاصيل، أو يفتح صفحة التحليل الإحصائي لو id=analysis.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
-  execute(i){if(i.id==='analysis'){closeChat();go('analysis');return{opened:'analysis'}}const r=byId(i.id);if(r){closeChat();openView(r.id);return{opened:r.code}}const n=ncById(i.id);if(n){closeChat();openNc(n.id);return{opened:n.code}}throw new Error('مش موجود')}}
+ {name:'open_item',description:'يفتح نموذجًا أو نقطة عدم مطابقة على الشاشة بالتفاصيل، أو يفتح صفحة التحليل الإحصائي إن كان id=analysis.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+  execute(i){if(i.id==='analysis'){closeChat();go('analysis');return{opened:'analysis'}}const r=byId(i.id);if(r){closeChat();openView(r.id);return{opened:r.code}}const n=ncById(i.id);if(n){closeChat();openNc(n.id);return{opened:n.code}}throw new Error('غير موجود')}}
 ];
 function rules(){
   const live=records.filter(r=>!r.deleted),ln=liveNcs();
   return `أنت "المساعد الذكي" داخل برنامج أرشيف نماذج وتقارير الجودة لخطوط الإنتاج في مصنع إسماعيلية فروزن فودز. اليوم ${today()}.
-مسار الاعتماد: مهندس الفحص يسجّل النموذج ويبعته (submit) ← رئيس القسم يراجعه ويعتمده أو يرجّعه بملاحظة. المراحل: ${WF.join(' / ')}. النموذج المعتمد مقفول للتعديل إلا لرئيس القسم، وأي تعديل بعد الاعتماد يرجّعه بانتظار الاعتماد. المستخدم الحالي: ${canApprove?'رئيس قسم (يقدر يعتمد)':'مهندس فحص (مايقدرش يعتمد)'}. الاعتماد قرار شخصي: متعتمدش غير لما المستخدم يطلب صراحة.
-بانتظار الاعتماد حالياً: ${records.filter(r=>!r.deleted&&wfOf(r)==='بانتظار الاعتماد').length}، مرتجعة: ${records.filter(r=>!r.deleted&&wfOf(r)==='مرتجع للتعديل').length}.
-البرنامج فيه: أرشيف النماذج (كود QF-)، وسجل نقاط عدم المطابقة (كود NC-) كل نقطة مربوطة بنموذج ولها متابعة (مفتوح/قيد التنفيذ/مغلق) ومسؤول وموعد إغلاق وإجراء فوري وإجراء تصحيحي CAPA، وصفحة تحليل إحصائي.
-- رد بالعربي المصري باختصار ووضوح، ومن غير Markdown تقيل.
-- استخدم الأدوات للبحث والإحصاء والتعديل؛ متخترعش بيانات أبداً. اذكر الأكواد لما تشير لسجل.
-- لو المستخدم طلب يشوف نتائج ("هات/اعرض/طلعلي") استخدم show=true.
-- التعديلات بتتحفظ فوراً ومتسجلة في سجل التعديلات. الحذف بعد موافقة المستخدم.
-- للتحليل: اعمل stats على ncs (category, line, product, month, severity) واطلع بملاحظات وتوصيات عملية.
-- لو الطلب تغيير في تصميم البرنامج نفسه أو خاصية جديدة مش موجودة، وضّح إن ده بيتطلب من مسؤول البرنامج، واقترح صياغة للطلب.
-القوائم: أنواع النماذج: ${settings.formTypes.join('، ')} | الخطوط: ${settings.lines.join('، ')} | الورديات: ${settings.shifts.join('، ')} | المنتجات: ${settings.products.join('، ')||'—'} | المفتشين: ${settings.inspectors.join('، ')||'—'} | تصنيفات عدم المطابقة: ${settings.ncCats.join('، ')}
-الأرشيف: ${live.length} نموذج. عدم المطابقة: ${ln.length} نقطة، منها ${ln.filter(n=>n.status!=='مغلق').length} مفتوحة و${ln.filter(isLate).length} متأخرة.${lim&&!lim.tools?'\nالأدوات مش متاحة في العرض ده؛ جاوب بس من البيانات دي:\n'+JSON.stringify({forms:filtered({q:''}).slice(0,100).map(brief),ncs:ln.slice(0,100).map(nbrief)}):''}`;
+مسار الاعتماد: يسجّل مهندس الفحص النموذج ويرسله (submit) ← يراجعه رئيس القسم ويعتمده أو يعيده بملاحظة. المراحل: ${WF.join(' / ')}. النموذج المعتمد مقفل للتعديل إلا على رئيس القسم، وأي تعديل بعد الاعتماد يعيده إلى بانتظار الاعتماد. المستخدم الحالي: ${canApprove?'رئيس قسم (يستطيع الاعتماد)':'مهندس فحص (لا يستطيع الاعتماد)'}. الاعتماد قرار شخصي: لا تعتمد إلا إذا طلب المستخدم ذلك صراحةً.
+بانتظار الاعتماد حاليًا: ${records.filter(r=>!r.deleted&&wfOf(r)==='بانتظار الاعتماد').length}، مرتجعة: ${records.filter(r=>!r.deleted&&wfOf(r)==='مرتجع للتعديل').length}.
+يضم البرنامج: أرشيف النماذج (كود QF-)، وسجل نقاط عدم المطابقة (كود NC-) كل نقطة مربوطة بنموذج ولها متابعة (مفتوح/قيد التنفيذ/مغلق) ومسؤول وموعد إغلاق وإجراء فوري وإجراء تصحيحي CAPA، وصفحة تحليل إحصائي.
+- أجب بالعربية الفصحى باختصار ووضوح، ودون تنسيق Markdown ثقيل.
+- استخدم الأدوات للبحث والإحصاء والتعديل، ولا تختلق بيانات أبدًا. اذكر الأكواد عند الإشارة إلى سجل.
+- إن طلب المستخدم عرض النتائج ("اعرض/أظهر/هات") فاستخدم show=true.
+- تُحفظ التعديلات فورًا وتُسجَّل في سجل التعديلات. الحذف بعد موافقة المستخدم.
+- للتحليل: نفّذ stats على ncs (category, line, product, month, severity) واخرج بملاحظات وتوصيات عملية.
+- إن كان الطلب تغييرًا في تصميم البرنامج نفسه أو خاصية جديدة غير موجودة، فوضّح أن ذلك يتطلب مسؤول البرنامج، واقترح صياغة للطلب.
+القوائم: أنواع النماذج: ${settings.formTypes.join('، ')} | الخطوط: ${settings.lines.join('، ')} | الورديات: ${settings.shifts.join('، ')} | المنتجات: ${settings.products.join('، ')||'—'} | المفتشون: ${settings.inspectors.join('، ')||'—'} | تصنيفات عدم المطابقة: ${settings.ncCats.join('، ')}
+الأرشيف: ${live.length} نموذج. عدم المطابقة: ${ln.length} نقطة، منها ${ln.filter(n=>n.status!=='مغلق').length} مفتوحة و${ln.filter(isLate).length} متأخرة.${lim&&!lim.tools?'\nالأدوات غير متاحة في هذا العرض؛ أجب من هذه البيانات فقط:\n'+JSON.stringify({forms:filtered({q:''}).slice(0,100).map(brief),ncs:ln.slice(0,100).map(nbrief)}):''}`;
 }
 let turns=[],ctl=null;
 const log=$('#log');
 function bubble(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight;return d}
 async function send(txt){
   txt=String(txt||'').trim();if(!txt||ctl)return;
-  if(!sample){bubble('sys','المساعد الذكي غير متاح في العرض ده.');return}
+  if(!sample){bubble('sys','المساعد الذكي غير متاح في هذا العرض.');return}
   bubble('user',txt);turns.push({role:'user',content:txt});
-  const b=bubble('ai wait','بيفكر…');ctl=new AbortController();$('#cSend').textContent='إيقاف';
+  const b=bubble('ai wait','جارٍ التفكير…');ctl=new AbortController();$('#cSend').textContent='إيقاف';
   try{
     const o={cache:false,signal:ctl.signal,onText:({text})=>{b.classList.remove('wait');b.textContent=text;log.scrollTop=log.scrollHeight}};
     if(lim?.tools){o.tools=TOOLS.slice(0,lim.tools.maxCount||TOOLS.length);delete o.cache}
     const {text,truncated}=await sample([{role:'user',content:rules()},...turns.slice(-12)],o);
-    b.classList.remove('wait');b.textContent=text+(truncated?'\n…(الرد اتقطع)':'');turns.push({role:'assistant',content:text});
-  }catch(e){b.classList.remove('wait');b.textContent=e?.code==='cancelled'?(e.text||'اتوقف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
+    b.classList.remove('wait');b.textContent=text+(truncated?'\n…(انقطع الرد)':'');turns.push({role:'assistant',content:text});
+  }catch(e){b.classList.remove('wait');b.textContent=e?.code==='cancelled'?(e.text||'تم الإيقاف.'):((e?.text?e.text+'\n\n':'')+errMsg(e))}
   finally{ctl=null;cst('');$('#cSend').textContent='إرسال';log.scrollTop=log.scrollHeight}
 }
 function openChat(){$('#chat').classList.add('open');$('#fab').style.display='none';setTimeout(()=>$('#cIn').focus(),50)}
 function closeChat(){$('#chat').classList.remove('open');if(sample)$('#fab').style.display='flex'}
 $('#fab').onclick=openChat;$('#cX').onclick=closeChat;
-$('#cNew').onclick=()=>{ctl?.abort();turns=[];log.innerHTML='<div class="msg sys">محادثة جديدة. اطلب أي حاجة.</div>'};
+$('#cNew').onclick=()=>{ctl?.abort();turns=[];log.innerHTML='<div class="msg sys">محادثة جديدة. اطلب ما تشاء.</div>'};
 $('#cf').onsubmit=e=>{e.preventDefault();if(ctl){ctl.abort();return}const v=$('#cIn').value;$('#cIn').value='';send(v)};
 $('#cIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#cf').requestSubmit()}};
-const SUG=['اعرض النماذج اللي بانتظار الاعتماد','اعرض النقاط المفتوحة المتأخرة','إيه أكتر 3 تصنيفات عدم مطابقة الشهر ده؟','حلّل عدم المطابقة على خط 1 واديني توصيات','اعرض نماذج عدم المطابقة الشهر ده','اقفل النقطة … والإجراء: …'];
+const SUG=['اعرض النماذج التي بانتظار الاعتماد','اعرض النقاط المفتوحة المتأخرة','ما أكثر 3 تصنيفات لعدم المطابقة هذا الشهر؟','حلّل عدم المطابقة على الخط 1 وقدّم توصيات','اعرض نماذج عدم المطابقة هذا الشهر','أغلق النقطة … والإجراء: …'];
 $('#sug').innerHTML=SUG.map(s=>`<button type="button">${esc(s)}</button>`).join('');
 $('#sug').onclick=e=>{const t=e.target.closest('button')?.textContent;if(!t)return;if(t.includes('…')){$('#cIn').value=t;$('#cIn').focus()}else send(t)};
 
 /* ---------- start ---------- */
 fillLists();route();kpis();
-const tmo=setTimeout(()=>{if(!loaded){$('#state').innerHTML='<b>الأرشيف لسه بيحمّل…</b>لو فضل كده، اتأكد إن النت شغال وحدّث الصفحة.'}},10000);
+const tmo=setTimeout(()=>{if(!loaded){$('#state').innerHTML='<b>ما زال الأرشيف قيد التحميل…</b>إن استمر ذلك، تحقق من اتصال الإنترنت وحدّث الصفحة.'}},10000);
 let got={r:0,n:0};
 const ready=()=>{if(got.r&&got.n){loaded=true;clearTimeout(tmo)}fillLists();renderAll();if(viewId&&$('#dView').open)openView(viewId)};
-use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=>{$(s).style.display='block';$(s).innerHTML='<b>مقدرناش ندخلك على البرنامج</b>'+esc(window.platformError||'اتأكد إنك مسجل دخول بإيميل الشركة، وحدّث الصفحة.')});return}
-  db.collection('records').onSnapshot(s=>{got.r=1;records=s.docs.map(x=>({...x.data(),id:x.id}));ready()},()=>{clearTimeout(tmo);$('#state').innerHTML='<b>تعذر تحميل الأرشيف</b>اتأكد من صلاحية الوصول للبرنامج.'});
+use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=>{$(s).style.display='block';$(s).innerHTML='<b>تعذّر إدخالك إلى البرنامج</b>'+esc(window.platformError||'تأكد من تسجيل الدخول ببريد الشركة الإلكتروني، ثم حدّث الصفحة.')});return}
+  db.collection('records').onSnapshot(s=>{got.r=1;records=s.docs.map(x=>({...x.data(),id:x.id}));ready()},()=>{clearTimeout(tmo);$('#state').innerHTML='<b>تعذّر تحميل الأرشيف</b>تحقق من صلاحية الوصول إلى البرنامج.'});
   db.collection('ncs').onSnapshot(s=>{got.n=1;ncs=s.docs.map(x=>({...x.data(),id:x.id}));ready()},()=>{got.n=1;ready()});
   db.collection('approvals').onSnapshot(s=>{approvals=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));ready()},()=>{});
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){settings={...structuredClone(DEF),...s.data()};fillLists();renderAll()}},()=>{});
 });
-use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent=window.platform?.uploadNote||'صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
+use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent=window.platform?.uploadNote||'صلاحيتك للاطلاع فقط، فلا يمكنك رفع الصور أو تسجيل النماذج.'}});
 use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);document.body.dataset.role=rl||'';
   $('#role').textContent='صلاحيتك: '+({admin:'مدير البرنامج (اعتماد)',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'}[rl]||'مهندس فحص');ready()});
 (async()=>{while(!window.platform)await new Promise(r=>setTimeout(r,50));const m=await window.platform.me();if(!m)return;window._me=m;if(window.platform.storageNote)$('#sFoot').textContent=window.platform.storageNote;renderAll();
   const RL={admin:'مدير البرنامج',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'};const nm=(m.name||m.email||'').trim();
   $('#bMe').textContent=nm[0]||'؟';$('#bMe').title=nm;
-  $('#um').innerHTML=`<header><b>${esc(nm)}</b><span class="mono">${esc(m.email===nm?'':m.email)}</span><span style="display:block">${esc(RL[m.role]||'')}</span></header>${m.role==='admin'?'<button type="button" data-go="users">المستخدمين</button><button type="button" data-go="audit">سجل التعديلات</button>':''}<button id="umSet" type="button">القوائم والاختيارات</button>${window.platform.signOut?'<button class="out" id="umOut" type="button">تسجيل خروج</button>':''}`;
+  $('#um').innerHTML=`<header><b>${esc(nm)}</b><span class="mono">${esc(m.email===nm?'':m.email)}</span><span style="display:block">${esc(RL[m.role]||'')}</span></header>${m.role==='admin'?'<button type="button" data-go="users">المستخدمين</button><button type="button" data-go="audit">سجل التعديلات</button>':''}<button id="umSet" type="button">القوائم والاختيارات</button>${window.platform.signOut?'<button class="out" id="umOut" type="button">تسجيل الخروج</button>':''}`;
   $('#um').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#um').hidden=true;location.hash=b.dataset.go});
   $('#umSet').onclick=()=>{$('#um').hidden=true;$('#bSet').click()};
   if($('#umOut'))$('#umOut').onclick=()=>window.platform.signOut();

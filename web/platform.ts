@@ -17,10 +17,9 @@ import {
   connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
-  isSignInWithEmailLink,
   onAuthStateChanged,
-  sendSignInLinkToEmail,
-  signInWithEmailLink,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   User,
@@ -101,13 +100,24 @@ overlay.innerHTML = "";
 overlay.append(
   ...loginPage(`
   <h2 id="agT">تسجيل الدخول</h2>
-  <p>ادخل بحساب Google أو بإيميلك. لازم مدير البرنامج يكون ضافك الأول.</p>
-  <button class="btn" id="agG" type="button">الدخول بحساب Google</button>
-  <div class="or">أو برابط على الإيميل</div>
-  <form id="agF"><label>الإيميل<input class="inp" id="agE" type="email" dir="ltr" required placeholder="name@company.com" autocomplete="email"></label>
-  <button class="btn sec" type="submit">ابعتلي رابط الدخول</button></form>
+  <p>سجّل الدخول بالبريد الإلكتروني وكلمة المرور اللذين أنشأهما لك مدير البرنامج، أو بحساب Google بالبريد نفسه.</p>
+  <form id="agF">
+    <label>البريد الإلكتروني<input class="inp" id="agE" type="email" dir="ltr" required placeholder="name@company.com" autocomplete="username"></label>
+    <label>كلمة المرور<input class="inp" id="agP" type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">دخول</button>
+  </form>
+  <div class="or">أو</div>
+  <button class="btn sec" id="agG" type="button">الدخول بحساب Google</button>
   <p class="msg" id="agM" role="status"></p>
-  <button class="btn sec" id="agO" type="button" hidden>تسجيل خروج</button>`).childNodes,
+  <p class="fine" id="agR"><a href="#" id="agFp">نسيت كلمة المرور؟</a> سنرسل إليك رابطًا لتغييرها عبر البريد الإلكتروني.</p>
+  <button class="btn sec" id="agO" type="button" hidden>تسجيل الخروج</button>
+  <form id="agS" hidden>
+    <label>الاسم<input class="inp" id="sN" required autocomplete="name"></label>
+    <label>البريد الإلكتروني<input class="inp" id="sE" type="email" dir="ltr" required placeholder="name@company.com" autocomplete="username"></label>
+    <label>كلمة المرور (6 أحرف على الأقل)<input class="inp" id="sP" type="password" required minlength="6" autocomplete="new-password"></label>
+    <label>تأكيد كلمة المرور<input class="inp" id="sP2" type="password" required minlength="6" autocomplete="new-password"></label>
+    <button class="btn" type="submit">إنشاء الحساب والدخول</button>
+  </form>`).childNodes,
 );
 overlay.className = "login";
 const gate = {
@@ -115,50 +125,83 @@ const gate = {
     if (!overlay.isConnected) document.body.append(overlay);
     (overlay.querySelector("#agM") as HTMLElement).textContent = msg;
     (overlay.querySelector("#agO") as HTMLElement).hidden = !signedIn;
-    (overlay.querySelector("#agF") as HTMLElement).hidden = signedIn;
-    (overlay.querySelector("#agG") as HTMLElement).hidden = signedIn;
-    (overlay.querySelector(".or") as HTMLElement).hidden = signedIn;
+    for (const s of ["#agF", "#agG", ".or", "#agR"]) (overlay.querySelector(s) as HTMLElement).hidden = signedIn;
   },
   hide() {
     overlay.remove();
   },
 };
-const LINK_KEY = "qa-signin-email";
+function showSetup() {
+  gate.show();
+  (overlay.querySelector("#agT") as HTMLElement).textContent = "إعداد البرنامج لأول مرة";
+  (overlay.querySelector("#agT + p") as HTMLElement).textContent = "أنشئ حساب مدير البرنامج، ثم أضف المهندسين ورؤساء الأقسام من شاشة «المستخدمين».";
+  for (const s of ["#agF", "#agG", ".or", "#agR"]) (overlay.querySelector(s) as HTMLElement).hidden = true;
+  (overlay.querySelector("#agS") as HTMLElement).hidden = false;
+}
+overlay.querySelector("#agS")!.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = (id: string) => (overlay.querySelector(id) as HTMLInputElement).value;
+  const msg = overlay.querySelector("#agM") as HTMLElement;
+  if (v("#sP") !== v("#sP2")) return void (msg.textContent = "كلمتا المرور غير متطابقتين.");
+  const btn = overlay.querySelector("#agS button") as HTMLButtonElement;
+  btn.disabled = true;
+  try {
+    const email = v("#sE").trim().toLowerCase();
+    await httpsCallable(functions, "setupAdmin")({ name: v("#sN").trim(), email, password: v("#sP") });
+    await signInWithEmailAndPassword(auth, email, v("#sP"));
+  } catch (x) {
+    msg.textContent = (x as Error).message || "تعذّر إنشاء الحساب.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+const AUTH_ERR: Record<string, string> = {
+  "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "auth/wrong-password": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "auth/user-not-found": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "auth/too-many-requests": "محاولات خاطئة كثيرة. انتظر قليلًا ثم حاول مجددًا، أو غيّر كلمة المرور.",
+  "auth/user-disabled": "هذا الحساب موقوف. تواصل مع مدير البرنامج.",
+  "auth/network-request-failed": "لا يوجد اتصال بالإنترنت. تحقق من الاتصال وحاول مجددًا.",
+};
+const authMsg = (x: unknown) => AUTH_ERR[(x as { code?: string }).code || ""] || "فشل تسجيل الدخول: " + ((x as Error).message || "");
 overlay.querySelector("#agF")!.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = (overlay.querySelector("#agE") as HTMLInputElement).value.trim();
+  const btn = overlay.querySelector("#agF button") as HTMLButtonElement;
+  btn.disabled = true;
   try {
-    await sendSignInLinkToEmail(auth, email, { url: location.origin + "/", handleCodeInApp: true });
-    localStorage.setItem(LINK_KEY, email);
-    gate.show(`بعتنا رابط الدخول على ${email}.\nافتح الإيميل واضغط على الرابط من نفس الجهاز.`);
+    await signInWithEmailAndPassword(
+      auth,
+      (overlay.querySelector("#agE") as HTMLInputElement).value.trim(),
+      (overlay.querySelector("#agP") as HTMLInputElement).value,
+    );
   } catch (x) {
-    gate.show("مقدرناش نبعت الرابط: " + ((x as Error).message || ""));
+    gate.show(authMsg(x));
+  } finally {
+    btn.disabled = false;
   }
+});
+overlay.querySelector("#agFp")!.addEventListener("click", async (e) => {
+  e.preventDefault();
+  const email = (overlay.querySelector("#agE") as HTMLInputElement).value.trim();
+  if (!email) return gate.show("أدخل بريدك الإلكتروني أولًا، ثم اضغط «نسيت كلمة المرور».");
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch {
+    /* منقولش إذا كان الإيميل موجود ولا لأ */
+  }
+  gate.show(`إن كان البريد الإلكتروني ${email} مسجّلًا لدينا، فسيصله رابط لتغيير كلمة المرور خلال دقائق. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.`);
 });
 overlay.querySelector("#agG")!.addEventListener("click", async () => {
   try {
     await signInWithPopup(auth, new GoogleAuthProvider());
   } catch (x) {
-    gate.show("الدخول بحساب Google اتلغى أو فشل.");
+    if ((x as { code?: string }).code !== "auth/popup-closed-by-user") gate.show(authMsg(x));
   }
 });
 overlay.querySelector("#agO")!.addEventListener("click", () => signOut(auth).then(() => location.reload()));
 
-// الرجوع من رابط الإيميل
-if (isSignInWithEmailLink(auth, location.href)) {
-  let email = localStorage.getItem(LINK_KEY) || "";
-  if (!email) email = prompt("اكتب الإيميل اللي طلبت عليه رابط الدخول") || "";
-  try {
-    await signInWithEmailLink(auth, email, location.href);
-    localStorage.removeItem(LINK_KEY);
-  } catch {
-    gate.show("الرابط ده خلص أو اتستخدم قبل كده. اطلب رابط جديد.");
-  }
-  history.replaceState(null, "", "/");
-}
-
 /* ---------------- المستخدم ---------------- */
-const ensureUser = httpsCallable<unknown, { registered: boolean; name?: string; role?: Me["role"]; active?: boolean }>(
+const ensureUser = httpsCallable<unknown, { registered: boolean; name?: string; role?: Me["role"]; active?: boolean; aiEnabled?: boolean }>(
   functions,
   "ensureUser",
 );
@@ -180,6 +223,11 @@ onAuthStateChanged(auth, async (u) => {
   if (!u) {
     await publishToken(null);
     if (current) location.reload();
+    if (!LITE) {
+      try {
+        if ((await httpsCallable<unknown, { open: boolean }>(functions, "setupStatus")()).data.open) return showSetup();
+      } catch { /* نعرض شاشة الدخول العادية */ }
+    }
     gate.show();
     return;
   }
@@ -187,7 +235,7 @@ onAuthStateChanged(auth, async (u) => {
     const r = LITE ? await readOwnUser(String(u.email).toLowerCase()) : (await ensureUser()).data;
     if (!r.registered || !r.active) {
       gate.show(
-        `الإيميل ${u.email} ${r.registered ? "متوقف" : "مش متسجل"} في البرنامج.\nاطلب من مسؤول البرنامج يضيفك، وبعدين حدّث الصفحة.`,
+        `البريد الإلكتروني ${u.email} ${r.registered ? "موقوف" : "غير مسجّل"} في البرنامج.\nاطلب من مسؤول البرنامج إضافتك، ثم حدّث الصفحة.`,
         true,
       );
       return;
@@ -197,11 +245,11 @@ onAuthStateChanged(auth, async (u) => {
       await publishToken(u);
       setInterval(() => publishToken(auth.currentUser), 10 * 60 * 1000);
     }
-    current = { email: String(u.email).toLowerCase(), name: r.name || "", role: r.role!, aiEnabled: !LITE };
+    current = { email: String(u.email).toLowerCase(), name: r.name || "", role: r.role!, aiEnabled: !LITE && (r as { aiEnabled?: boolean }).aiEnabled !== false };
     gate.hide();
     resolveMe(current);
   } catch (x) {
-    gate.show("مقدرناش نتأكد من حسابك. اتأكد من النت وحدّث الصفحة.\n" + ((x as Error).message || ""), true);
+    gate.show("تعذّر التحقق من حسابك. تحقق من الاتصال بالإنترنت وحدّث الصفحة.\n" + ((x as Error).message || ""), true);
   }
 });
 
@@ -274,7 +322,7 @@ const assets = {
     try {
       await uploadBytes(ref(storage, "files/" + id), blob, { contentType: type });
     } catch (x) {
-      throw err("upload_failed", "رفع الصورة فشل: " + ((x as Error).message || ""));
+      throw err("upload_failed", "فشل رفع الصورة: " + ((x as Error).message || ""));
     }
     return { id, url: "/_blob/" + id, sizeBytes: blob.size, contentType: type };
   },
@@ -366,7 +414,7 @@ async function sample(prompt: string | Array<{ role: string; content: unknown }>
       all += (all ? "\n\n" : "") + t;
       o.onText?.({ text: all });
     }
-    if (resp.stop_reason === "refusal") throw err("refused", "الطلب اترفض", { text: all });
+    if (resp.stop_reason === "refusal") throw err("refused", "تم رفض الطلب", { text: all });
     if (resp.stop_reason !== "tool_use") return { text: all, truncated: resp.stop_reason === "max_tokens" };
 
     // الأدوات بتشتغل هنا في المتصفح (بحث، تعديل…) والنتيجة بترجع للذكاء الاصطناعي
@@ -397,7 +445,7 @@ sample.json = async (prompt: string, o: { images?: Blob[]; signal?: AbortSignal 
     const b = await forClaude(img);
     content.push({ type: "image", source: { type: "base64", media_type: b.type, data: await b64(b) } });
   }
-  content.push({ type: "text", text: prompt + "\n\nرجّع JSON صالح فقط، من غير أي كلام قبله أو بعده." });
+  content.push({ type: "text", text: prompt + "\n\nأعد JSON صالحًا فقط، دون أي نص قبله أو بعده." });
   const resp = await callAI([{ role: "user", content }], [], o.signal);
   if (resp.stop_reason === "refusal") throw err("refused");
   const t = textOf(resp.content);
@@ -412,16 +460,22 @@ sample.limits = async () => ({ images: { maxCount: 4 }, tools: { maxCount: 20 } 
 /* ---------------- أدوات شاشة المدير ---------------- */
 const admin = {
   listUsers: () => loadUsers(true),
-  saveUser: async (u: { email: string; name: string; role: string; active: boolean }) => {
+  needsPassword: !LITE,
+  passwordOptional: true,
+  saveUser: async (u: { email: string; name: string; role: string; active: boolean; password?: string }) => {
     const email = u.email.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw err("bad_request", "إيميل غير صالح");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw err("bad_request", "بريد إلكتروني غير صالح");
     const me = await meP;
-    if (email === me.email && (u.role !== "admin" || !u.active)) throw err("bad_request", "مينفعش تشيل صلاحية المدير من نفسك");
+    if (email === me.email && (u.role !== "admin" || !u.active)) throw err("bad_request", "لا يمكنك سحب صلاحية المدير من نفسك");
     await setDoc(
       doc(fs, "users", email),
       { name: u.name.trim() || email.split("@")[0], role: u.role, active: !!u.active, updatedBy: me.email, updatedAt: Date.now() },
       { merge: true },
     );
+    if (u.password && !LITE) {
+      if (u.password.length < 6) throw err("bad_request", "يجب ألا تقل كلمة المرور عن 6 أحرف");
+      await httpsCallable(functions, "setUserPassword")({ email, password: u.password });
+    }
   },
   // سجل التعديلات: الأحدث الأول، 100 في المرة، و"before" للصفحة اللي بعدها
   audit: async (before?: number, n = 100) => {
@@ -466,6 +520,6 @@ async function use(name: string) {
   admin,
   downloads,
   mode,
-  signOut: () => signOut(auth).then(() => location.reload()), uploadNote: LITE ? "النسخة المجانية من غير صور: سجّل بيانات النموذج بإيدك." : "" };
+  signOut: () => signOut(auth).then(() => location.reload()), uploadNote: LITE ? "النسخة المجانية لا تدعم الصور: أدخل بيانات النموذج يدويًا." : "" };
 return { use };
 }
