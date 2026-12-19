@@ -86,7 +86,6 @@ button{cursor:pointer}
 
 /* ---------- المؤشرات ---------- */
 .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:16px var(--pad) 0}
-body:not([data-view=archive]):not([data-view=nc]) .kpis{display:none}
 .kpi{display:grid;gap:2px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 14px;min-height:72px;color:var(--ink)}
 .kpi:hover{border-color:var(--co)}
 .kpi b{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -108,27 +107,27 @@ body:not([data-view=archive]):not([data-view=nc]) .kpis{display:none}
 .cnt{margin:0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chip{background:var(--zone);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--ink)}
 
-/* ---------- كروت النماذج ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:14px}
-.rc{display:grid;gap:2px;align-content:start;text-align:start;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:var(--r-m);padding:0 0 12px;overflow:hidden;position:relative;color:var(--ink)}
+/* ---------- صفوف النماذج ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:10px}
+.rc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:var(--r-m);padding:12px 14px;color:var(--ink);min-height:84px}
 .rc:hover{border-color:color-mix(in srgb,var(--co) 45%,var(--line));box-shadow:var(--sh)}
 .rc:has(.s0){border-inline-start-color:var(--ok)}
 .rc:has(.s1){border-inline-start-color:var(--nc)}
 .rc:has(.s2){border-inline-start-color:var(--rv)}
-.rc>*:not(.th){padding-inline:14px}
-.th{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--zone);display:grid;place-items:center;color:var(--mut);font-size:13px;font-weight:500;margin-bottom:8px}
-.rc b{font-size:16px;line-height:1.4}
-td.code{color:var(--co-ink);font-weight:600;direction:ltr;text-align:start}
-/* من غير صورة: مفيش مربع فاضي، الشارات بتاخد سطرها */
-.rc>div.th{display:none}
-.rc:has(>div.th){padding-top:44px}
+.th{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--zone);display:grid;place-items:center;color:var(--co-ink);font-size:12px;font-weight:700}
+.rc-m{display:grid;gap:1px;min-width:0}
+.rc-m b{font-size:16px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-m .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-s{display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:5px;max-width:200px}
 .meta{font-size:13.5px;color:var(--mut)}
-.code:not(td){display:inline-flex;align-items:center;gap:7px;justify-self:start;font-size:12.5px;font-weight:600;color:var(--co-ink);background:var(--zone);border-radius:4px 99px 99px 4px;padding:1px 10px 1px 8px;direction:ltr;font-variant-numeric:tabular-nums;margin-top:6px}
+@media(max-width:520px){.rc{grid-template-columns:44px minmax(0,1fr);gap:10px}.th{width:44px;height:44px}.rc-s{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;padding-inline-start:54px}}
+td.code{color:var(--co-ink);font-weight:600;direction:ltr;text-align:start}
+.code:not(td){display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--co-ink);background:var(--zone);border-radius:4px 99px 99px 4px;padding:1px 10px 1px 8px;direction:ltr;font-variant-numeric:tabular-nums}
 .code:not(td)::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;flex:none}
-.st{position:absolute;top:10px;inset-inline-start:10px;border-radius:6px;padding:1px 9px;font-size:12.5px;font-weight:600;color:#fff;background:#6b7280}
+.st{border-radius:6px;padding:1px 9px;font-size:12.5px;font-weight:600;color:#fff;background:#6b7280}
 .s0{background:var(--ok)}.s1{background:var(--nc)}.s2{background:var(--rv)}
 :root .s0,:root .s1,:root .s2{color:light-dark(#fff,#0B1522)}
-.ncn{position:absolute;top:10px;inset-inline-end:10px;background:var(--card);color:var(--nc);border:1px solid currentColor;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:700}
+.ncn{background:var(--card);color:var(--nc);border:1px solid currentColor;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:700}
 .state{padding:56px 10px;text-align:center;color:var(--mut)}
 .state b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
 #more{display:none;margin:22px auto 0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 22px;min-height:44px}
@@ -253,7 +252,7 @@ pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-heig
 .sec-h p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .cardp{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:16px 18px;margin-bottom:16px}
 .cardp h3{margin:0 0 10px;font-size:16px}
-.addu{display:grid;grid-template-columns:2fr 1.4fr 1.2fr auto;gap:8px;align-items:end}
+.addu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)) auto;gap:8px;align-items:end}
 .addu label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 @media(max-width:700px){.addu{grid-template-columns:1fr}}
 .tb td .inp{padding:6px 8px;font-size:14.5px;background:var(--card)}
@@ -330,3 +329,39 @@ pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-heig
 
 /* شريط وضع التجربة */
 .demo-bar{background:#FFF4D6;color:#5C4400;border-bottom:1px solid #E8C766;padding:5px 12px;font-size:13px;text-align:center;line-height:1.5}
+
+/* ---------- الرئيسية ---------- */
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding:26px var(--pad) 22px;background:linear-gradient(180deg,var(--card),var(--bg));border-bottom:1px solid var(--line)}
+.hero h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2}
+.hero p{margin:4px 0 0;color:var(--mut)}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hgrid .w2{grid-column:1/-1}
+.pnh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pnh h3{margin:0}
+.lnk{color:var(--co);text-decoration:none;font-size:14px;font-weight:600}
+.lnk:hover{text-decoration:underline}
+.lst{display:grid}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;border:0;border-top:1px solid var(--line);background:none;padding:11px 2px;min-height:56px;color:var(--ink)}
+.li:first-child{border-top:0}
+.li:hover{background:color-mix(in srgb,var(--zone) 55%,transparent)}
+.li-m{display:grid;gap:1px;min-width:0}
+.li-m b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-m .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{margin:0;padding:18px 0;color:var(--mut);text-align:center}
+.kpis{padding:16px var(--pad) 0}
+@media(max-width:959px){.hgrid{grid-template-columns:1fr}.hero{padding-top:18px}.hero .row{width:100%}.hero .btn{flex:1}}
+
+/* ---------- زرار الفلاتر على الموبايل ---------- */
+.ftog{display:none}
+@media(max-width:959px){
+  .ftog{display:inline-flex;align-items:center;gap:6px;justify-self:start;border:1px solid var(--line);background:var(--card);border-radius:var(--r-s);padding:6px 14px;min-height:40px;font-size:14px;font-weight:600}
+  .ftog::after{content:"";width:7px;height:7px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px}
+  .tools.open .ftog::after{transform:rotate(-135deg);margin-top:3px}
+  .tools .fl{display:none}
+  .tools.open .fl{display:flex;flex-wrap:wrap;overflow:visible}
+}
+
+/* ---------- الصلاحيات في الواجهة ---------- */
+body[data-role=viewer] :is(#bNew,#hNew,#vEdit,#vAddNc,#vDel,#nSave,#nClose,#nDel,#bAddNcD),
+body:is([data-role=viewer],[data-role=inspector]) :is(#bSet,#umSet){display:none!important}
+body:is([data-role=viewer],[data-role=inspector]) #bSet{display:none!important}

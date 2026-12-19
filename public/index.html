@@ -14,13 +14,14 @@
 <aside class="side" aria-label="القائمة">
   <div class="brand"><span class="plate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span><div><b>أرشيف نماذج الجودة</b><small>خطوط الإنتاج</small></div></div>
   <nav class="nav" aria-label="أقسام البرنامج" id="sideNav">
+    <a href="#home" data-v="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg><span class="lb">الرئيسية</span></a>
     <a href="#archive" data-v="archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span class="lb">أرشيف النماذج</span></a>
     <a href="#nc" data-v="nc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg><span class="lb">سجل عدم المطابقة</span><span class="bd" id="bdNc" data-bd="nc"></span></a>
     <a href="#analysis" data-v="analysis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb">التحليل الإحصائي</span></a>
   </nav>
   <nav class="nav" aria-label="الإدارة" id="adminNav" hidden><div class="grp">الإدارة</div></nav>
   <nav class="nav"><div class="grp">الإعدادات</div><button id="bSet" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lb">القوائم والاختيارات</span></button></nav>
-  <div class="foot">إسماعيلية فروزن فودز</div>
+  <div class="foot" id="sFoot">إسماعيلية فروزن فودز</div>
 </aside>
 <div class="main">
 <header class="bar">
@@ -31,7 +32,18 @@
   <button class="av" id="bMe" aria-haspopup="true" aria-expanded="false" aria-label="حسابي">؟</button>
   <div class="um" id="um" hidden></div>
 </header>
-<section class="kpis" id="kpis" aria-label="ملخص"></section>
+<section class="view" id="v_home">
+  <div class="hero">
+    <div><h2 id="hHi">أهلاً</h2><p id="hSub"></p></div>
+    <div class="row"><button class="btn" id="hNew" type="button">تسجيل نموذج جديد</button><a class="btn sec" href="#archive">فتح الأرشيف</a></div>
+  </div>
+  <section class="kpis" id="kpis" aria-label="ملخص الأرقام"></section>
+  <div class="hgrid band">
+    <article class="pn"><div class="pnh"><h3>محتاج منك</h3><span class="chip" id="hTodoN"></span></div><div class="lst" id="hTodo"></div></article>
+    <article class="pn"><div class="pnh"><h3>عدم المطابقة: المتأخر والقريب</h3><a href="#nc" class="lnk">السجل كله</a></div><div class="lst" id="hNc"></div></article>
+    <article class="pn w2"><div class="pnh"><h3>آخر النماذج</h3><a href="#archive" class="lnk">الأرشيف كله</a></div><div class="grid" id="hRecent"></div></article>
+  </div>
+</section>
 
 <div class="view" id="v_archive">
 <section class="tools band" aria-label="البحث والفلترة">
@@ -110,6 +122,7 @@
 </div>
 </div>
 <nav class="bnav" id="bNav" aria-label="أقسام البرنامج">
+  <a href="#home" data-v="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg><span>الرئيسية</span></a>
   <a href="#archive" data-v="archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span>الأرشيف</span></a>
   <a href="#nc" data-v="nc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg><span>عدم المطابقة</span><span class="bd" data-bd="nc"></span></a>
   <a href="#analysis" data-v="analysis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>التحليل</span></a>
@@ -284,9 +297,26 @@ function kpis(){
   document.querySelectorAll('[data-bd=nc]').forEach(e=>e.textContent=op||'');
 }
 function card(r){
-  const f=(r.files||[])[0],n=STATUSES.indexOf(r.status),nn=ncOf(r.id).length;
-  const th=!f?'<div class="th">بدون صورة</div>':f.type==='application/pdf'?'<div class="th">PDF</div>':`<img class="th" loading="lazy" src="/_blob/${esc(f.id)}" alt="">`;
-  return `<button class="rc" data-id="${esc(r.id)}">${th}<span class="st ${n>=0?'s'+n:''}">${esc(r.status||'—')}</span>${nn?`<span class="ncn">${nn} نقطة</span>`:''}<b>${esc(r.formType||'نموذج')}</b><span class="meta">${esc(r.date||'')}${r.shift?' · '+esc(r.shift):''}${r.line?' · '+esc(r.line):''}</span><span class="meta">${esc(r.product||'')}${r.batch?' · تشغيلة '+esc(r.batch):''}</span><span class="row" style="justify-content:space-between"><span class="pill ${wfCls(wfOf(r))}">${wfOf(r)}</span><span class="code">${esc(r.code||'')} · ${(r.files||[]).length} ص</span></span></button>`;
+  const f=(r.files||[])[0],n=STATUSES.indexOf(r.status),nn=ncOf(r.id).length,w=wfOf(r);
+  const th=!f?'<span class="th ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg></span>':f.type==='application/pdf'?'<span class="th ic">PDF</span>':`<img class="th" loading="lazy" src="/_blob/${esc(f.id)}" alt="">`;
+  return `<button class="rc" data-id="${esc(r.id)}">${th}<span class="rc-m"><b>${esc(r.formType||'نموذج')}</b><span class="meta">${esc(r.date||'')}${r.shift?' · '+esc(r.shift):''}${r.line?' · '+esc(r.line):''}</span><span class="meta">${esc(r.product||'—')}${r.batch?' · تشغيلة '+esc(r.batch):''}${r.inspector?' · '+esc(r.inspector):''}</span></span><span class="rc-s"><span class="st ${n>=0?'s'+n:''}">${esc(r.status||'—')}</span>${nn?`<span class="ncn">${nn} نقطة</span>`:''}<span class="pill ${wfCls(w)}">${w}</span><span class="code">${esc(r.code||'')}</span></span></button>`;
+}
+function li(t,sub,tag,attr){return `<button class="li" ${attr}><span class="li-m"><b>${esc(t)}</b><span class="meta">${sub}</span></span>${tag}</button>`}
+function renderHome(){
+  if(!loaded)return;
+  const m=window._me||{},h=new Date().getHours();
+  $('#hHi').textContent=(h<12?'صباح الخير':'مساء الخير')+(m.name?'، '+m.name:'');
+  $('#hSub').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const live=records.filter(r=>!r.deleted),todo=[];
+  if(canApprove)live.filter(r=>wfOf(r)==='بانتظار الاعتماد').forEach(r=>todo.push(li(r.formType||'نموذج',`${esc(r.date||'')} · ${esc(r.line||'')} · ${esc(r.code||'')}`,'<span class="pill p-prog">راجعه واعتمده</span>',`data-id="${esc(r.id)}"`)));
+  if(me)live.filter(r=>r.createdBy===me&&['مرتجع للتعديل','مسودة'].includes(wfOf(r))).forEach(r=>{const w=wfOf(r);todo.push(li(r.formType||'نموذج',`${esc(r.date||'')} · ${esc(r.code||'')}`,`<span class="pill ${w==='مسودة'?'v-بسيط':'p-open'}">${w==='مسودة'?'مسودة: كمّلها وابعتها':'اترجع: عدّله وابعته'}</span>`,`data-id="${esc(r.id)}"`))});
+  $('#hTodoN').textContent=todo.length||'';
+  $('#hTodo').innerHTML=todo.slice(0,8).join('')||'<p class="empty">مفيش حاجة مستنياك دلوقتي.</p>';
+  const soon=new Date(Date.now()+3*864e5).toISOString().slice(0,10);
+  const nl=liveNcs().filter(n=>n.status!=='مغلق'&&(isLate(n)||(n.due&&n.due<=soon)||!n.due)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).slice(0,8);
+  $('#hNc').innerHTML=nl.map(n=>li(n.point||'نقطة',`${esc(n.product||'')}${n.line?' · '+esc(n.line):''} · ${esc(n.code||'')}`,isLate(n)?`<span class="pill p-open">متأخرة من ${esc(n.due)}</span>`:n.due?`<span class="pill p-prog">موعدها ${esc(n.due)}</span>`:'<span class="pill v-بسيط">من غير موعد</span>',`data-nc="${esc(n.id)}"`)).join('')||'<p class="empty">مفيش نقاط متأخرة. كل حاجة في ميعادها.</p>';
+  const rec=[...live].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,6);
+  $('#hRecent').innerHTML=rec.map(card).join('')||'<p class="empty">لسه مفيش نماذج. ابدأ بـ «تسجيل نموذج جديد».</p>';
 }
 function render(){
   if(!loaded)return;
@@ -300,7 +330,7 @@ function render(){
   $('#grid').innerHTML=list.slice(0,shown).map(card).join('');
   $('#more').style.display=list.length>shown?'block':'none';
 }
-function renderAll(){kpis();if(view==='archive')render();if(view==='nc')renderNc();if(view==='analysis')renderAn()}
+function renderAll(){kpis();if(view==='home')renderHome();if(view==='archive')render();if(view==='nc')renderNc();if(view==='analysis')renderAn()}
 function readUI(){filt={q:$('#q').value.trim(),formType:$('#fFT').value,line:$('#fLn').value,shift:$('#fSh').value,status:$('#fSt').value,wf:$('#fWf').value,from:$('#fFrom').value,to:$('#fTo').value,deleted:$('#fDel').checked};shown=48;render()}
 ['#q','#fFT','#fLn','#fSh','#fSt','#fWf','#fFrom','#fTo','#fDel'].forEach(s=>$(s).addEventListener(s==='#q'?'input':'change',readUI));
 function setUI(f){$('#q').value=f.q||'';$('#fFT').value=f.formType||'';$('#fLn').value=f.line||'';$('#fSh').value=f.shift||'';$('#fSt').value=f.status||'';$('#fWf').value=f.wf||'';$('#fFrom').value=f.from||'';$('#fTo').value=f.to||'';$('#fDel').checked=!!f.deleted;filt=f;shown=48;go('archive')}
@@ -311,12 +341,15 @@ $('#kpis').onclick=e=>{const k=e.target.closest('.kpi')?.dataset.k;if(!k)return;
   if(k==='open')return setNcUI({status:'',q:'',openOnly:true});if(k==='late')return setNcUI({late:true});
   setUI(k==='month'?{from:m+'-01',to:m+'-31'}:k==='nc'?{status:'غير مطابق',from:m+'-01',to:m+'-31'}:{})};
 $('#grid').onclick=e=>{const id=e.target.closest('.rc')?.dataset.id;if(id)openView(id)};
+$('#v_home').onclick=e=>{const b=e.target.closest('[data-id],[data-nc]');if(!b)return;if(b.dataset.nc)openNc(b.dataset.nc);else openView(b.dataset.id)};
+$('#hNew').onclick=()=>$('#bNew').click();
+document.querySelectorAll('.tools').forEach(t=>{const s=t.querySelector('.srch');if(!s)return;const b=Object.assign(document.createElement('button'),{type:'button',className:'ftog',textContent:'الفلاتر'});b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=t.classList.toggle('open');b.setAttribute('aria-expanded',String(o))};s.after(b)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function ask(t){return new Promise(res=>{$('#askT').textContent=t;const d=$('#dAsk');const done=v=>{d.close();res(v)};$('#askY').onclick=()=>done(true);$('#askN').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal()})}
 
 /* ---------- routing ---------- */
 function go(v){if(location.hash.slice(1)!==v)location.hash=v;else route()}
-function route(){const h=location.hash.slice(1);const vs=[...document.querySelectorAll('.view')].map(v=>v.id.slice(2));view=vs.includes(h)?h:'archive';
+function route(){const h=location.hash.slice(1);const vs=[...document.querySelectorAll('.view')].map(v=>v.id.slice(2));view=vs.includes(h)?h:'home';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+view));
   document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.body.dataset.view=view;$('#pgT').textContent=document.querySelector(`#sideNav [data-v="${view}"] .lb,#adminNav [data-v="${view}"] .lb`)?.textContent||'';
@@ -759,19 +792,20 @@ use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){settings={...structuredClone(DEF),...s.data()};fillLists();renderAll()}},()=>{});
 });
 use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent=window.platform?.uploadNote||'صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
-use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);
+use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);document.body.dataset.role=rl||'';
   $('#role').textContent='صلاحيتك: '+({admin:'مدير البرنامج (اعتماد)',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'}[rl]||'مهندس فحص');ready()});
-(async()=>{while(!window.platform)await new Promise(r=>setTimeout(r,50));const m=await window.platform.me();if(!m)return;
+(async()=>{while(!window.platform)await new Promise(r=>setTimeout(r,50));const m=await window.platform.me();if(!m)return;window._me=m;if(window.platform.storageNote)$('#sFoot').textContent=window.platform.storageNote;renderAll();
   const RL={admin:'مدير البرنامج',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'};const nm=(m.name||m.email||'').trim();
   $('#bMe').textContent=nm[0]||'؟';$('#bMe').title=nm;
-  $('#um').innerHTML=`<header><b>${esc(nm)}</b><span class="mono">${esc(m.email===nm?'':m.email)}</span><span style="display:block">${esc(RL[m.role]||'')}</span></header><button id="umSet" type="button">القوائم والاختيارات</button>${window.platform.signOut?'<button class="out" id="umOut" type="button">تسجيل خروج</button>':''}`;
+  $('#um').innerHTML=`<header><b>${esc(nm)}</b><span class="mono">${esc(m.email===nm?'':m.email)}</span><span style="display:block">${esc(RL[m.role]||'')}</span></header>${m.role==='admin'?'<button type="button" data-go="users">المستخدمين</button><button type="button" data-go="audit">سجل التعديلات</button>':''}<button id="umSet" type="button">القوائم والاختيارات</button>${window.platform.signOut?'<button class="out" id="umOut" type="button">تسجيل خروج</button>':''}`;
+  $('#um').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#um').hidden=true;location.hash=b.dataset.go});
   $('#umSet').onclick=()=>{$('#um').hidden=true;$('#bSet').click()};
   if($('#umOut'))$('#umOut').onclick=()=>window.platform.signOut();
   $('#bMe').onclick=e=>{e.stopPropagation();const open=$('#um').hidden;$('#um').hidden=!open;$('#bMe').setAttribute('aria-expanded',String(open))};
   document.addEventListener('click',e=>{if(!e.target.closest('#um,#bMe')){$('#um').hidden=true;$('#bMe').setAttribute('aria-expanded','false')}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#um').hidden=true});
 })();
-use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none'}});
+use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none';$('#vAsk').style.display='none'}});
 use('downloads').then(d=>dl=d);
 }
 </script>

@@ -25,11 +25,6 @@
     `<a href="#users" data-v="users">${IC.users}<span class="lb">المستخدمين</span></a>
      <a href="#audit" data-v="audit">${IC.audit}<span class="lb">سجل التعديلات</span></a>`,
   );
-  q("#bNav").insertAdjacentHTML(
-    "beforeend",
-    `<a href="#users" data-v="users">${IC.users}<span>المستخدمين</span></a><a href="#audit" data-v="audit">${IC.audit}<span>السجل</span></a>`,
-  );
-
   /* ---------- الشاشات ---------- */
   q(".main").insertAdjacentHTML(
     "beforeend",
@@ -41,6 +36,7 @@
       <label>الإيميل<input class="inp" id="uEm" type="email" required dir="ltr" placeholder="name@company.com"></label>
       <label>الاسم<input class="inp" id="uNm" placeholder="الاسم اللي هيظهر في النماذج"></label>
       <label>الصلاحية<select class="inp" id="uRl">${roleOpts("inspector")}</select></label>
+      ${A.needsPassword ? '<label>كلمة السر<input class="inp" id="uPw" type="text" minlength="6" required autocomplete="off" dir="ltr"></label>' : ""}
       <button class="btn" type="submit">إضافة</button>
     </form>
     <p id="uMsg" class="mut" role="status" style="margin:8px 0 0;min-height:1.4em"></p>
@@ -101,14 +97,14 @@
       (a, b) => Number(b.active) - Number(a.active) || String(a.name).localeCompare(String(b.name), "ar"),
     );
     $u("#uTb").innerHTML =
-      `<thead><tr><th>الاسم</th><th>الإيميل</th><th>الصلاحية</th><th>نشط</th></tr></thead><tbody>` +
+      `<thead><tr><th>الاسم</th><th>الإيميل</th><th>الصلاحية</th><th>نشط</th>${A.needsPassword ? "<th></th>" : ""}</tr></thead><tbody>` +
       users
         .map(
           (u) => `<tr data-e="${esc(u.email)}"${u.active ? "" : ' class="off"'} style="cursor:default">
           <td data-l="الاسم"><input class="inp" data-f="name" value="${esc(u.name)}" aria-label="الاسم"></td>
           <td data-l="الإيميل"><span class="mono">${esc(u.email)}</span></td>
           <td data-l="الصلاحية"><select class="inp" data-f="role" aria-label="الصلاحية">${roleOpts(u.role)}</select></td>
-          <td data-l="نشط"><input type="checkbox" data-f="active"${u.active ? " checked" : ""} aria-label="نشط" style="width:20px;height:20px"></td></tr>`,
+          <td data-l="نشط"><input type="checkbox" data-f="active"${u.active ? " checked" : ""} aria-label="نشط" style="width:20px;height:20px"></td>${A.needsPassword ? '<td data-l=""><button class="sb" type="button" data-pw>تغيير كلمة السر</button></td>' : ""}</tr>`,
         )
         .join("") +
       `</tbody>`;
@@ -129,6 +125,20 @@
       $u("#uUse").textContent = e.message;
     }
   }
+  $u("#uTb").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-pw]");
+    if (!b) return;
+    const tr = b.closest("tr[data-e]");
+    const pw = prompt(`كلمة السر الجديدة لـ ${tr.dataset.e} (6 حروف أو أكتر):`);
+    if (!pw) return;
+    saveUser({
+      email: tr.dataset.e,
+      name: q('[data-f="name"]', tr).value,
+      role: q('[data-f="role"]', tr).value,
+      active: q('[data-f="active"]', tr).checked,
+      password: pw,
+    });
+  });
   $u("#uTb").addEventListener("change", (e) => {
     const tr = e.target.closest("tr[data-e]");
     if (!tr) return;
@@ -141,9 +151,10 @@
   });
   $u("#uAdd").onsubmit = (e) => {
     e.preventDefault();
-    saveUser({ email: $u("#uEm").value, name: $u("#uNm").value, role: $u("#uRl").value, active: true }).then(() => {
+    saveUser({ email: $u("#uEm").value, name: $u("#uNm").value, role: $u("#uRl").value, active: true, password: $u("#uPw")?.value }).then(() => {
       $u("#uEm").value = "";
       $u("#uNm").value = "";
+      if ($u("#uPw")) $u("#uPw").value = "";
     });
   };
   $u("#uExp").onclick = async () => {

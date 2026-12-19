@@ -1,11 +1,11 @@
 import { start } from "./platform";
-import { startDemo } from "./demo";
+import { startLocal } from "./local";
 
-// public/app-config.json بيحدد البرنامج شغال إزاي: demo أو lite (مجاني) أو full (Blaze)
+// public/app-config.json بيحدد البرنامج شغال إزاي: local (على الجهاز) أو lite (Firebase مجاني) أو full (Blaze)
 const ready = fetch("/app-config.json", { cache: "no-store" })
   .then((r) => (r.ok ? r.json() : {}))
   .catch(() => ({}))
-  .then((c: { mode?: string }) => (c.mode === "demo" ? startDemo() : start(c.mode === "lite" ? "lite" : "full")))
+  .then((c: { mode?: string }) => (c.mode === "local" || c.mode === "demo" ? startLocal() : start(c.mode === "lite" ? "lite" : "full")))
   .catch((e) => {
     console.error(e);
     document.body.insertAdjacentHTML(
