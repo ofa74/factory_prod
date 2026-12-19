@@ -52,7 +52,11 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
+      - name: Mode
+        run: echo "MODE=$(node -p "require('./public/app-config.json').mode || 'full'")" >> "$GITHUB_ENV"
+
       - name: AI key (first time only)
+        if: env.MODE == 'full'
         env:
           AK: ${{ secrets.ANTHROPIC_API_KEY }}
           P: ${{ vars.FIREBASE_PROJECT_ID }}
@@ -63,8 +67,15 @@ jobs:
             printf '%s' "${AK:-none}" | npx firebase functions:secrets:set ANTHROPIC_API_KEY --data-file=- --project "$P" --non-interactive --force
           fi
 
+      # demo: الموقع بس | lite: الموقع + قواعد البيانات (مجاني) | full: كل حاجة (Blaze)
       - name: Deploy
-        run: npx firebase deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
+        run: |
+          case "$MODE" in
+            demo) ONLY="--only hosting" ;;
+            lite) ONLY="--only hosting,firestore" ;;
+            *)    ONLY="" ;;
+          esac
+          npx firebase deploy $ONLY --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
 
       - name: Clean up
         if: always()

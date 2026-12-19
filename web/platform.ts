@@ -29,6 +29,7 @@ import {
   connectFirestoreEmulator,
   doc,
   getDocs,
+  getDocFromServer,
   initializeFirestore,
   onSnapshot,
   persistentLocalCache,
@@ -40,7 +41,10 @@ import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/
 
 type Me = { email: string; name: string; role: "admin" | "approver" | "inspector" | "viewer"; aiEnabled: boolean };
 
-export async function start() {
+// mode = "full": كل الخدمات (محتاج خطة Blaze)
+// mode = "lite": الخطة المجانية Spark — بيانات وتسجيل دخول بس، من غير صور ولا ذكاء اصطناعي ولا سيرفر
+export async function start(mode: "full" | "lite" = "full") {
+const LITE = mode === "lite";
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const err = (code: string, message?: string, extra?: object) =>
   Object.assign(new Error(message || code), { code }, extra || {});
@@ -161,6 +165,16 @@ const ensureUser = httpsCallable<unknown, { registered: boolean; name?: string; 
   functions,
   "ensureUser",
 );
+// في الخطة المجانية مفيش سيرفر، فالمستخدم بيقرا ملفه بنفسه (القواعد بتسمح بده)
+async function readOwnUser(email: string) {
+  const s = await getDocFromServer(doc(fs, "users", email)).catch((x) => {
+    if ((x as { code?: string }).code === "permission-denied") return null;
+    throw x;
+  });
+  if (!s || !s.exists()) return { registered: false, active: false };
+  const d = s.data() as { name?: string; role?: Me["role"]; active?: boolean };
+  return { registered: true, name: d.name, role: d.role, active: d.active !== false };
+}
 let resolveMe!: (m: Me) => void;
 const meP = new Promise<Me>((r) => (resolveMe = r));
 let current: Me | null = null;
@@ -173,7 +187,7 @@ onAuthStateChanged(auth, async (u) => {
     return;
   }
   try {
-    const r = (await ensureUser()).data;
+    const r = LITE ? await readOwnUser(String(u.email).toLowerCase()) : (await ensureUser()).data;
     if (!r.registered || !r.active) {
       gate.show(
         `الإيميل ${u.email} ${r.registered ? "متوقف" : "مش متسجل"} في البرنامج.\nاطلب من مسؤول البرنامج يضيفك، وبعدين حدّث الصفحة.`,
@@ -181,10 +195,12 @@ onAuthStateChanged(auth, async (u) => {
       );
       return;
     }
-    await swReady();
-    await publishToken(u);
-    setInterval(() => publishToken(auth.currentUser), 10 * 60 * 1000);
-    current = { email: String(u.email).toLowerCase(), name: r.name || "", role: r.role!, aiEnabled: true };
+    if (!LITE) {
+      await swReady();
+      await publishToken(u);
+      setInterval(() => publishToken(auth.currentUser), 10 * 60 * 1000);
+    }
+    current = { email: String(u.email).toLowerCase(), name: r.name || "", role: r.role!, aiEnabled: !LITE };
     gate.hide();
     resolveMe(current);
   } catch (x) {
@@ -426,7 +442,7 @@ async function use(name: string) {
     case "db":
       return db;
     case "assets":
-      return canWrite(me) ? assets : null;
+      return !LITE && canWrite(me) ? assets : null;
     case "user":
       return user;
     case "sample":
@@ -438,6 +454,6 @@ async function use(name: string) {
   }
 }
 
-(window as any).platform = { me: () => meP, admin, downloads };
+(window as any).platform = { me: () => meP, admin, downloads, mode, uploadNote: LITE ? "النسخة المجانية من غير صور: سجّل بيانات النموذج بإيدك." : "" };
 return { use };
 }

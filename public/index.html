@@ -922,7 +922,7 @@ use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=
   db.collection('approvals').onSnapshot(s=>{approvals=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));ready()},()=>{});
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){settings={...structuredClone(DEF),...s.data()};fillLists();renderAll()}},()=>{});
 });
-use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent='صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
+use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent=window.platform?.uploadNote||'صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
 use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);
   $('#role').textContent='صلاحيتك: '+({admin:'مدير البرنامج (اعتماد)',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'}[rl]||'مهندس فحص');ready()});
 use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none'}});
