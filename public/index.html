@@ -15,7 +15,7 @@
 
 <div class="app">
 <aside class="side" aria-label="القائمة">
-  <div class="brand"><span class="plate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span><div><b>أرشيف نماذج الجودة</b><small>خطوط الإنتاج</small></div></div>
+  <div class="brand"><span class="plate"><img src="logo-ifs.png" alt="إسماعيلية فروزن فودز"></span><div><b>أرشيف نماذج الجودة</b><small>خطوط الإنتاج</small></div></div>
   <nav class="nav" aria-label="أقسام البرنامج" id="sideNav">
     <a href="#home" data-v="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg><span class="lb">الرئيسية</span></a>
     <a href="#archive" data-v="archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span class="lb">أرشيف النماذج</span></a>
@@ -28,7 +28,7 @@
 </aside>
 <div class="main">
 <header class="bar">
-  <span class="mplate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span>
+  <span class="mplate"><img src="logo-ifs.png" alt="إسماعيلية فروزن فودز"></span>
   <h1 id="pgT">أرشيف النماذج</h1>
   <span class="role" id="role"></span>
   <button id="bNew" class="btn">تسجيل نموذج</button>
@@ -264,12 +264,12 @@ const nHay=n=>n._h||(n._h=norm([n.code,n.recordCode,n.formType,...NF.map(k=>n[k]
 const eqf=(v,f,loose)=>!f||norm(v)===norm(f)||(loose&&norm(v).includes(norm(f)));
 const inR=(d,f)=>(!f.from||(d||'')>=f.from)&&(!f.to||(d||'')<=f.to);
 function filtered(f=filt){
-  const terms=norm(f.q).split(/\s+/).filter(Boolean);
+  const terms=ocrNorm(f.q).split(/\s+/).filter(Boolean);
   return records.filter(r=>!!r.deleted===!!f.deleted&&eqf(r.formType,f.formType,f.loose)&&eqf(r.line,f.line,f.loose)&&eqf(r.shift,f.shift,f.loose)&&eqf(r.status,f.status)&&eqf(wfOf(r),f.wf)&&eqf(r.product,f.product,1)&&eqf(r.batch,f.batch,1)&&eqf(r.inspector,f.inspector,1)&&inR(r.date,f)&&(!f.noNc||(r.status==='غير مطابق'&&!ncOf(r.id).length))&&(!terms.length||terms.every(t=>hay(r).includes(t))))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
 }
 function ncFiltered(f=nfilt){
-  const terms=norm(f.q).split(/\s+/).filter(Boolean);
+  const terms=ocrNorm(f.q).split(/\s+/).filter(Boolean);
   return liveNcs().filter(n=>eqf(n.status,f.status)&&eqf(n.category,f.category,f.loose)&&eqf(n.severity,f.severity)&&eqf(n.line,f.line,f.loose)&&eqf(n.product,f.product,1)&&eqf(n.owner,f.owner,1)&&(!f.recordId||n.recordId===f.recordId||n.recordCode===f.recordId)&&inR(n.date,f)&&(!f.late||isLate(n))&&(!terms.length||terms.every(t=>nHay(n).includes(t))))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0));
 }
@@ -408,9 +408,39 @@ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.
 const ERR={rate_limited:'بلغت الحد المسموح حاليًا، حاول بعد قليل.',session_expired:'انتهت الجلسة، حدّث الصفحة وسجّل الدخول مجددًا.',not_granted:'ليست لحسابك صلاحية على هذه الخاصية. تواصل مع مسؤول البرنامج.',sampling_disabled:'الذكاء الاصطناعي غير مفعّل في البرنامج.',network:'فشل الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا.',upstream:'خدمة الذكاء الاصطناعي غير متاحة حاليًا، حاول بعد قليل.',refused:'تم رفض الطلب، جرّب صياغة أخرى.',image_rejected:'الصورة غير مقبولة (النوع أو الحجم)، جرّب صورة أخرى.',invalid_json:'تعذّر فهم الرد، حاول مجددًا.',images_unavailable:'قراءة الصور غير متاحة في هذا العرض.',prompt_too_large:'الطلب كبير جدًا، قلّل المطلوب.'};
 const errMsg=e=>ERR[e?.code]||'حدث خطأ مؤقت، حاول مجددًا.';
 
+/* ---------- قراءة النموذج بدون ذكاء اصطناعي: OCR داخل المتصفح (Tesseract) ---------- */
+const AR_DIG={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+const digits=t=>t.replace(/[٠-٩۰-۹]/g,d=>AR_DIG[d]);
+const ocrNorm=t=>digits(String(t||'')).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').toLowerCase();
+function bestOf(list,txt){const T=ocrNorm(txt);let b='';for(const v of list||[]){const n=ocrNorm(v);if(n.length>=3&&T.includes(n)&&n.length>ocrNorm(b).length)b=v}return b}
+function findDate(t){t=digits(t);let m=t.match(/(20\d{2})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);if(m)return ok(m[1],m[2],m[3]);
+  m=t.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2}|\d{2})(?!\d)/);if(m)return ok(m[3].length===2?'20'+m[3]:m[3],m[2],m[1]);return '';
+  function ok(y,mo,d){mo=+mo;d=+d;return mo>=1&&mo<=12&&d>=1&&d<=31?`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`:''}}
+function findBatch(t){const m=digits(t).match(/(?:تشغيل[هة]|اللوط|لوط|رقم\s*التشغيل[هة]|batch|lot)\s*(?:رقم|no\.?|#)?\s*[:：\-]?\s*([A-Za-z0-9][A-Za-z0-9\-\/]{1,20})/i);return m?m[1]:''}
+let tessP=null;
+const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.append(sc)}));
+async function ocrRead(){
+  const st=$('#aiSt');const imgs=edFiles.filter(f=>f.type.startsWith('image/'));
+  if(!imgs.length){st.textContent='صوّر النموذج أو ارفع صورته أولًا (تُحفظ ملفات PDF لكن لا تُقرأ).';return}
+  $('#bAiRead').disabled=true;
+  try{
+    st.textContent='جارٍ تجهيز أداة القراءة… (أول مرة فقط، نحو 5 ميجابايت)';
+    const T=await loadTess();
+    const w=await T.createWorker(['ara','eng'],1,{logger:m=>{if(m.status==='recognizing text')st.textContent=`جارٍ قراءة النص… ${Math.round(m.progress*100)}%`}});
+    let text='';
+    for(const [i,f] of imgs.slice(0,8).entries()){st.textContent=`جارٍ قراءة الصفحة ${i+1} من ${Math.min(imgs.length,8)}…`;
+      const b=f.blob||await fetch('/_blob/'+f.id).then(r=>r.blob());const r=await w.recognize(b);text+=(text?'\n\n— صفحة '+(i+1)+' —\n':'')+r.data.text.trim()}
+    await w.terminate();
+    const found={text:text.trim(),date:findDate(text),batch:findBatch(text),formType:bestOf(uni('formTypes','formType'),text),line:bestOf(uni('lines','line'),text),shift:bestOf(settings.shifts,text),product:bestOf(uni('products','product'),text),inspector:bestOf(uni('inspectors','inspector'),text)};
+    let n=0;for(const [k,v] of Object.entries(found)){if(!v||touched.has(k)||!$('#e_'+k))continue;$('#e_'+k).value=v;$('#e_'+k).classList.add('ai');n++}
+    st.textContent=text.trim()?`تمت قراءة النص وملء ${n} حقول (المظللة). راجعها، وأضف نقاط عدم المطابقة يدويًا قبل الحفظ.`:'تعذّرت قراءة نص واضح. جرّب صورة أوضح بإضاءة جيدة ومن زاوية مستقيمة.';
+  }catch(e){st.textContent=e?.message==='load'?'تعذّر تحميل أداة القراءة. تحقق من الإنترنت وحاول مجددًا.':'تعذّرت قراءة الصورة، حاول مجددًا.'}
+  finally{$('#bAiRead').disabled=false}
+}
+
 $('#bAiRead').onclick=async()=>{
   const st=$('#aiSt');
-  if(!sample){st.textContent='الذكاء الاصطناعي غير متاح في هذا العرض.';return}
+  if(!sample)return ocrRead();
   const imgs=edFiles.filter(f=>f.type.startsWith('image/'));
   if(!imgs.length){st.textContent='صوّر النموذج أو ارفع صورته أولًا (تُحفظ ملفات PDF لكن لا تُقرأ).';return}
   if(!lim?.images){st.textContent='قراءة الصور غير متاحة في هذا العرض.';return}
@@ -437,7 +467,7 @@ $('#bAiRead').onclick=async()=>{
     const found=(Array.isArray(j?.ncs)?j.ncs:[]).filter(x=>x&&x.point).map(x=>({point:String(x.point),category:String(x.category||''),severity:SEV.includes(x.severity)?x.severity:'رئيسي',value:String(x.value||''),limit:String(x.limit||''),qty:String(x.qty||''),correction:String(x.correction||''),_ai:1}));
     edNcs=[...edNcs.filter(x=>!x._ai),...found];renderDr();
     st.textContent=(n?`تم ملء ${n} حقول (المظللة)`:'تعذّر استخراج بيانات واضحة من الصورة')+(found.length?` واستُخرجت ${found.length} نقطة عدم مطابقة أدناه`:'')+'. راجعها قبل الحفظ.';
-  }catch(e){st.textContent=errMsg(e)}
+  }catch(e){if(e?.code==='sampling_disabled'){$('#bAiRead').disabled=false;return ocrRead()}st.textContent=errMsg(e)}
   finally{$('#bAiRead').disabled=false}
 };
 
@@ -808,7 +838,7 @@ use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);c
   document.addEventListener('click',e=>{if(!e.target.closest('#um,#bMe')){$('#um').hidden=true;$('#bMe').setAttribute('aria-expanded','false')}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#um').hidden=true});
 })();
-use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none';$('#vAsk').style.display='none'}});
+use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').textContent='قراءة النموذج تلقائيًا (OCR)';if($('#upNote').textContent.startsWith('صوّر كل صفحة'))$('#upNote').textContent='صوّر كل صفحة من النموذج أو اسحب الملفات إلى هذه المنطقة، ثم اضغط «قراءة النموذج تلقائيًا» لنسخ النص وملء البيانات الأساسية.';$('#aAi').style.display='none';$('#vAsk').style.display='none'}});
 use('downloads').then(d=>dl=d);
 }
 </script>

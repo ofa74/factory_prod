@@ -9,7 +9,7 @@ export function loginPage(form: string): HTMLElement {
   el.innerHTML = `
   <section class="lp">
     <div>
-      <span class="plate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span>
+      <span class="plate"><img src="logo-ifs.png" alt="إسماعيلية فروزن فودز"></span>
     </div>
     <div>
       <h1>أرشيف نماذج الجودة</h1>
