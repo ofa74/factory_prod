@@ -12,6 +12,7 @@
  * بيجيبها من Storage بتوكن المستخدم، فقواعد الصلاحيات بتتطبق على الصور كمان.
  */
 import { FirebaseOptions, initializeApp } from "firebase/app";
+import { loginPage } from "./login";
 import {
   connectAuthEmulator,
   getAuth,
@@ -29,6 +30,10 @@ import {
   connectFirestoreEmulator,
   doc,
   getDocs,
+  query,
+  orderBy,
+  where,
+  limit,
   getDocFromServer,
   initializeFirestore,
   onSnapshot,
@@ -92,27 +97,19 @@ async function swReady(): Promise<void> {
 /* ---------------- شاشة الدخول ---------------- */
 const overlay = document.createElement("div");
 overlay.id = "authGate";
-overlay.innerHTML = `
-<style>
-#authGate{position:fixed;inset:0;z-index:100;background:var(--bg,#fff);display:grid;place-items:center;padding:20px}
-#authGate .box{width:min(420px,100%);background:var(--card,#fff);border:1px solid var(--line,#d9e0ee);border-radius:16px;padding:24px;box-shadow:0 20px 60px rgb(0 0 0/.12)}
-#authGate h1{margin:0 0 4px;font-size:22px}#authGate p{margin:6px 0 14px}
-#authGate input{width:100%;padding:12px;border:1px solid var(--line,#d9e0ee);border-radius:10px;margin-bottom:10px;background:transparent}
-#authGate button{width:100%;margin-top:6px}
-#authGate .or{text-align:center;margin:12px 0;color:var(--mut,#566079)}
-#authGate .msg{min-height:1.5em;color:var(--mut,#566079);white-space:pre-wrap}
-</style>
-<div class="box" role="dialog" aria-labelledby="agT">
-  <img src="logo.png" alt="" style="height:56px;display:block;margin-bottom:10px">
-  <h1 id="agT">أرشيف نماذج الجودة</h1>
-  <p class="mut">سجّل دخول بإيميل الشركة.</p>
-  <form id="agF"><input id="agE" type="email" dir="ltr" required placeholder="name@company.com" autocomplete="email">
-  <button class="btn" type="submit">ابعتلي رابط الدخول على الإيميل</button></form>
-  <div class="or">أو</div>
-  <button class="btn sec" id="agG" type="button">الدخول بحساب Google</button>
+overlay.innerHTML = "";
+overlay.append(
+  ...loginPage(`
+  <h2 id="agT">تسجيل الدخول</h2>
+  <p>ادخل بحساب Google أو بإيميلك. لازم مدير البرنامج يكون ضافك الأول.</p>
+  <button class="btn" id="agG" type="button">الدخول بحساب Google</button>
+  <div class="or">أو برابط على الإيميل</div>
+  <form id="agF"><label>الإيميل<input class="inp" id="agE" type="email" dir="ltr" required placeholder="name@company.com" autocomplete="email"></label>
+  <button class="btn sec" type="submit">ابعتلي رابط الدخول</button></form>
   <p class="msg" id="agM" role="status"></p>
-  <button class="btn sec" id="agO" type="button" hidden>تسجيل خروج</button>
-</div>`;
+  <button class="btn sec" id="agO" type="button" hidden>تسجيل خروج</button>`).childNodes,
+);
+overlay.className = "login";
 const gate = {
   show(msg = "", signedIn = false) {
     if (!overlay.isConnected) document.body.append(overlay);
@@ -426,6 +423,16 @@ const admin = {
       { merge: true },
     );
   },
+  // سجل التعديلات: الأحدث الأول، 100 في المرة، و"before" للصفحة اللي بعدها
+  audit: async (before?: number, n = 100) => {
+    const q = query(
+      collection(fs, "audit"),
+      orderBy("at", "desc"),
+      ...(before ? [where("at", "<", before)] : []),
+      limit(n),
+    );
+    return (await getDocs(q)).docs.map((d) => ({ _id: d.id, ...d.data() }));
+  },
   usage: async () => (await getDocs(collection(fs, "ai_usage"))).docs.map((d) => d.data()),
   exportAll: async () => {
     const out: Record<string, unknown> = { exportedAt: new Date().toISOString(), exportedBy: (await meP).email };
@@ -454,6 +461,11 @@ async function use(name: string) {
   }
 }
 
-(window as any).platform = { me: () => meP, admin, downloads, mode, uploadNote: LITE ? "النسخة المجانية من غير صور: سجّل بيانات النموذج بإيدك." : "" };
+(window as any).platform = {
+  me: () => meP,
+  admin,
+  downloads,
+  mode,
+  signOut: () => signOut(auth).then(() => location.reload()), uploadNote: LITE ? "النسخة المجانية من غير صور: سجّل بيانات النموذج بإيدك." : "" };
 return { use };
 }

@@ -193,17 +193,36 @@ async function emailOf(uid?: string): Promise<string | null> {
   }
 }
 
+const IGNORE = new Set(["updatedAt", "history"]);
 const auditOf = (col: string) =>
   onDocumentWrittenWithAuthContext(`${col}/{id}`, async (event) => {
-    const after = event.data?.after;
+    const b = event.data?.before;
+    const a = event.data?.after;
+    const before = b?.exists ? (b.data() as Record<string, unknown>) : null;
+    const after = a?.exists ? (a.data() as Record<string, unknown>) : null;
+    const action = !before ? "create" : !after ? "delete" : after.deleted && !before.deleted ? "delete" : "update";
+    const changed =
+      before && after
+        ? Object.keys({ ...before, ...after }).filter(
+            (k) => !IGNORE.has(k) && JSON.stringify(before[k]) !== JSON.stringify(after[k]),
+          )
+        : [];
+    if (action === "update" && !changed.length) return; // مفيش تغيير حقيقي
+    const cur = after || before || {};
+    const hist = Array.isArray(cur.history) ? (cur.history as Array<{ act?: string }>) : [];
     await db.collection("audit").add({
       at: Date.now(),
       col,
       id: event.params.id,
+      label: String(cur.code || cur.recordCode || cur.name || event.params.id),
+      action,
+      act: (after && hist.length && hist[hist.length - 1]?.act) || null,
+      changed,
+      before: before ? Object.fromEntries(changed.map((k) => [k, before[k] ?? null])) : null,
       by: (await emailOf(event.authId)) || event.authType,
       authType: event.authType,
-      deleted: !after?.exists,
-      data: after?.exists ? after.data() : null,
+      deleted: !after,
+      data: after,
     });
   });
 

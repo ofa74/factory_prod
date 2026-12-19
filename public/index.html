@@ -6,93 +6,33 @@
 <title>أرشيف نماذج الجودة – خط الإنتاج</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: clinical and exact, a QA office register, quick to use on a phone at the line.
-   IDEA: a cold-store document binder: cobalt freezer-tag strip, white filing cards, an NCR ledger and a statistics sheet as tabs.
-   PICTURE: the live archive / register / charts themselves fill the first screen of each tab.
-   COLOUR+TYPE: cobalt dominant, white, ink; green/red/amber only for conformity and follow-up status. IBM Plex Sans Arabic.
-   LAYOUT: full-width strip with counts and tabs, toolbar, content, dialogs for add/view, floating AI button. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--card:light-dark(#fff,#111829);--zone:light-dark(#eef2ff,#141f3d);--ink:light-dark(#0d1526,#e8eefc);--mut:light-dark(#566079,#9aa6bf);--line:light-dark(#d9e0ee,#26314d);--co:light-dark(#1240e0,#3b6cff);--ok:light-dark(#0c7a45,#3fcf8a);--nc:light-dark(#c81e3a,#ff6b81);--rv:light-dark(#9a5b00,#f2b84b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-.band{padding:clamp(16px,3vw,32px) max(4vw,14px)}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--co);outline-offset:2px}
-.mut{color:var(--mut)}.view{display:none}.view.on{display:block}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<style>
-.top{background:#1240e0;color:#fff;display:grid;grid-template-columns:1fr auto;grid-template-areas:"b a" "k k";gap:14px 28px;align-items:center;padding-bottom:14px}
-.brand{grid-area:b}.kpis{grid-area:k}.acts{grid-area:a}
-.brand{display:flex;gap:14px;align-items:center}
-.logo{background:#fff;border-radius:12px;padding:4px 8px;display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgb(0 0 0/.18)}
-.logo img{height:64px;width:auto;display:block}
-.brand h1{margin:0;font-size:clamp(24px,3.2vw,34px);line-height:1.1;font-weight:700}
-.brand p{margin:2px 0 0;opacity:.85;font-size:14px}
-.kpis{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
-.kpi{background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22);border-radius:10px;padding:6px 12px;color:#fff;text-align:start}
-.kpi b{display:block;font-size:22px;line-height:1.2}.kpi span{font-size:13px;opacity:.85}
-.kpi.nc b{color:#ffc2cb}
-.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.role{font-size:13px;background:rgb(255 255 255/.15);border-radius:99px;padding:4px 12px}.role:empty{display:none}
-.pri{background:#fff;color:#1240e0;border:0;border-radius:10px;padding:10px 18px;font-weight:700;min-height:44px}
-.ghost{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.45);border-radius:10px;padding:10px 14px;min-height:44px}
-.tabs{display:flex;gap:4px;padding:0 max(4vw,14px);background:#1240e0;overflow-x:auto}
-.tabs a{color:#fff;opacity:.85;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:46px;display:flex;align-items:center;gap:8px;flex:none}
-.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
-.bd{background:#ff4d6a;color:#fff;border-radius:99px;padding:0 8px;font-size:12px;line-height:20px}
-.bd:empty{display:none}
-@media(max-width:700px){.top{grid-template-columns:1fr;grid-template-areas:"b" "k" "a"}}
-</style>
-<header class="top band">
-  <div class="brand">
-    <span class="logo"><img src="logo.png" alt="Ismailia Frozen Foods"></span>
-    <div><h1>أرشيف نماذج الجودة</h1><p>خطوط الإنتاج · إسماعيلية فروزن فودز</p></div>
-  </div>
-  <div class="kpis" id="kpis"></div>
-  <div class="acts"><span class="role" id="role"></span><button id="bNew" class="pri">+ تسجيل نموذج</button><button id="bSet" class="ghost">القوائم والإعدادات</button></div>
+<div class="app">
+<aside class="side" aria-label="القائمة">
+  <div class="brand"><span class="plate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span><div><b>أرشيف نماذج الجودة</b><small>خطوط الإنتاج</small></div></div>
+  <nav class="nav" aria-label="أقسام البرنامج" id="sideNav">
+    <a href="#archive" data-v="archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span class="lb">أرشيف النماذج</span></a>
+    <a href="#nc" data-v="nc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg><span class="lb">سجل عدم المطابقة</span><span class="bd" id="bdNc" data-bd="nc"></span></a>
+    <a href="#analysis" data-v="analysis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lb">التحليل الإحصائي</span></a>
+  </nav>
+  <nav class="nav" aria-label="الإدارة" id="adminNav" hidden><div class="grp">الإدارة</div></nav>
+  <nav class="nav"><div class="grp">الإعدادات</div><button id="bSet" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="lb">القوائم والاختيارات</span></button></nav>
+  <div class="foot">إسماعيلية فروزن فودز</div>
+</aside>
+<div class="main">
+<header class="bar">
+  <span class="mplate"><img src="logo.png" alt="إسماعيلية فروزن فودز"></span>
+  <h1 id="pgT">أرشيف النماذج</h1>
+  <span class="role" id="role"></span>
+  <button id="bNew" class="btn">تسجيل نموذج</button>
+  <button class="av" id="bMe" aria-haspopup="true" aria-expanded="false" aria-label="حسابي">؟</button>
+  <div class="um" id="um" hidden></div>
 </header>
-<nav class="tabs" aria-label="أقسام البرنامج">
-  <a href="#archive" id="t_archive">أرشيف النماذج</a>
-  <a href="#nc" id="t_nc">سجل عدم المطابقة <span class="bd" id="bdNc"></span></a>
-  <a href="#analysis" id="t_analysis">التحليل الإحصائي</a>
-</nav>
+<section class="kpis" id="kpis" aria-label="ملخص"></section>
 
-<style>
-.tools{border-bottom:1px solid var(--line);background:var(--bg);display:grid;gap:10px}
-@media(min-width:900px){.tools{position:sticky;top:0;z-index:5}}
-.srch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
-.srch:focus-within{border-color:var(--co)}
-.srch input{border:0;background:none;flex:1;padding:11px 0;font-size:16px;outline:none}
-.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.fl select,.fl input[type=date]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);min-height:42px;font-size:15px;max-width:100%}
-.fl label{display:flex;gap:6px;align-items:center;font-size:14px}
-.sb{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 12px;min-height:42px;font-size:14px}
-.cnt{margin:0;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.chip{background:var(--zone);border-radius:99px;padding:2px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
-.rc{display:grid;gap:3px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 0 12px;overflow:hidden;position:relative;transition:transform .15s,box-shadow .15s}
-.rc:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgb(10 30 90/.12)}
-.rc>*:not(.th){padding-inline:12px}
-.th{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--zone);display:grid;place-items:center;color:var(--mut);font-weight:700;margin-bottom:6px}
-.rc b{font-size:16px;line-height:1.35}
-.meta{font-size:14px;color:var(--mut)}
-.code{font-size:13px;color:var(--co);direction:ltr;text-align:right}
-.st{position:absolute;top:8px;inset-inline-start:8px;border-radius:7px;padding:1px 9px;font-size:13px;font-weight:600;color:#fff;background:#6b7280}
-.s0{background:var(--ok)}.s1{background:var(--nc)}.s2{background:var(--rv)}
-:root .s0,:root .s1,:root .s2{color:light-dark(#fff,#0a0d18)}
-.ncn{position:absolute;top:8px;inset-inline-end:8px;background:var(--card);color:var(--nc);border-radius:7px;padding:0 8px;font-size:12.5px;font-weight:700}
-.state{padding:40px 10px;text-align:center;color:var(--mut)}
-.state b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-#more{display:none;margin:20px auto 0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 22px;min-height:44px}
-.note{background:var(--zone);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:none;align-items:center;gap:10px;flex-wrap:wrap}
-.note button{border:0;background:var(--co);color:#fff;border-radius:8px;padding:6px 12px;min-height:36px}
-</style>
 <div class="view" id="v_archive">
 <section class="tools band" aria-label="البحث والفلترة">
   <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -119,18 +59,6 @@ button{cursor:pointer}
 </main>
 </div>
 
-<style>
-.tb{width:100%;border-collapse:collapse;font-size:14px}
-.tb th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:8px;white-space:nowrap}
-.tb td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
-.tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--zone)}
-.tb .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-.nw{white-space:nowrap}.lt{color:var(--nc);font-weight:700}
-.pill{display:inline-block;border-radius:6px;padding:0 8px;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
-.p-open,.v-حرج{color:var(--nc)}.p-prog,.v-رئيسي{color:var(--rv)}.p-done{color:var(--ok)}.v-بسيط{color:var(--mut)}
-.scroll{overflow-x:auto}
-@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.tb .n{text-align:start}}
-</style>
 <section class="view" id="v_nc">
   <div class="tools band" aria-label="فلترة سجل عدم المطابقة">
     <div class="srch"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -155,33 +83,6 @@ button{cursor:pointer}
   </div>
 </section>
 
-<style>
-.anh{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
-.anh h2{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
-.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:16px}
-.kt{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card)}
-.kt b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums}
-.kt span{font-size:13px;color:var(--mut)}.kt.bad b{color:var(--nc)}
-.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.pn{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
-.pn h3{margin:0 0 2px;font-size:17px}.pn .sm{margin:0 0 10px;font-size:13px}
-.w2{grid-column:1/-1}
-.hr{display:grid;grid-template-columns:minmax(0,9.5em) 1fr auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
-.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hb{height:14px;background:var(--zone);border-radius:4px;overflow:hidden}
-.hb i{display:block;height:100%;background:var(--co);border-radius:4px}
-.hv{font-variant-numeric:tabular-nums;font-weight:600;min-width:4.6em;text-align:end;white-space:nowrap}.hv small{color:var(--mut);font-weight:400}
-.p80{border-top:2px dashed var(--nc);margin:6px 0;padding-top:4px;font-size:12.5px;color:var(--nc)}
-.cols{display:flex;align-items:stretch;gap:4px;height:230px}
-.cl{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.cw{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.cb{width:min(70%,36px);background:var(--co);border-radius:4px 4px 0 0;min-height:2px}
-.cl:hover .cb{filter:brightness(1.25)}
-.cv{font-size:13px;min-height:19px;font-weight:600}
-.cm{font-size:11.5px;color:var(--mut);white-space:nowrap}
-.aitxt{white-space:pre-wrap;font-size:15px;line-height:1.75}
-@media(max-width:520px){.cm{font-size:10px}.hr{grid-template-columns:minmax(0,7em) 1fr auto}}
-</style>
 <section class="view band" id="v_analysis">
   <div class="anh">
     <div><h2>تحليل نقاط عدم المطابقة</h2><p class="mut" style="margin:4px 0 0" id="aSub"></p></div>
@@ -206,61 +107,14 @@ button{cursor:pointer}
     <article class="pn"><h3>عمر النقاط المفتوحة</h3><p class="sm mut">أيام من تاريخ النموذج لحد النهارده</p><div id="aAg"></div></article>
   </div>
 </section>
+</div>
+</div>
+<nav class="bnav" id="bNav" aria-label="أقسام البرنامج">
+  <a href="#archive" data-v="archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span>الأرشيف</span></a>
+  <a href="#nc" data-v="nc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/></svg><span>عدم المطابقة</span><span class="bd" data-bd="nc"></span></a>
+  <a href="#analysis" data-v="analysis"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>التحليل</span></a>
+</nav>
 
-<style>
-dialog{border:0;padding:0;border-radius:16px;width:min(880px,96vw);max-height:92dvh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
-dialog::backdrop{background:rgb(5 10 25/.55)}
-.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
-.dh h2{margin:0;font-size:20px}
-.x{border:0;background:var(--zone);border-radius:9px;width:44px;height:44px;font-size:22px;line-height:1}
-.db{padding:16px 18px}
-.df{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
-.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600;background:var(--co);color:#fff}
-.btn.sec{background:var(--zone);color:var(--ink)}.btn.red{background:var(--nc);color:#fff}.btn.grn{background:var(--ok);color:#fff}
-.btn:disabled{opacity:.55;cursor:default}
-.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
-.fg label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-.fg input,.fg select,.fg textarea,.lt2 textarea,.dr input,.dr select{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
-.fg .w{grid-column:1/-1}
-.fg .ai,.dr .ai{background:var(--zone);border-color:var(--co)}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;margin-bottom:14px}
-.drop.over{border-color:var(--co);background:var(--zone)}
-.pg{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.pg figure{margin:0;flex:none;width:110px;position:relative}
-.pg img,.pg .pdf{width:110px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;background:var(--zone);font-weight:700;color:var(--mut)}
-.pg figcaption{font-size:12px;color:var(--mut);text-align:center}
-.pg .rm{position:absolute;top:4px;inset-inline-end:4px;border:0;border-radius:7px;background:rgb(0 0 0/.65);color:#fff;width:30px;height:30px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.aist{font-size:14px;color:var(--co)}
-.ncd{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-inline-start:4px solid var(--nc)}
-.ncd h3{margin:0;font-size:16px}
-.dr{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin-top:8px}
-.dr input,.dr select{font-size:15px;padding:8px}
-.dr .rm2{border:0;background:var(--zone);border-radius:8px;font-size:18px}
-@media(max-width:700px){.dr{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:8px}.dr [data-k=point]{grid-column:1/-1}}
-.vimgs{display:grid;gap:10px;margin-bottom:14px}
-.vimgs img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--zone)}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px 16px;margin:0 0 14px}
-.kv div{border-bottom:1px solid var(--line);padding-bottom:6px}.kv dt{font-size:13px;color:var(--mut)}.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:600}
-pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-height:320px;overflow:auto}
-.hist{list-style:none;margin:8px 0 0;padding:0;font-size:14px;display:grid;gap:6px}
-.nci{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:44px}
-.nci:hover{background:var(--zone)}
-.wfb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
-.stp{border:1px solid var(--line);border-radius:12px;padding:10px 14px;border-inline-start:5px solid var(--line);display:grid;gap:2px}
-.stp.ok{border-inline-start-color:var(--ok)}.stp.wait{border-inline-start-color:var(--rv)}.stp.ret{border-inline-start-color:var(--nc)}
-.stp>span{font-size:14px;color:var(--mut)}.stp q{font-size:14px;quotes:none;background:var(--zone);border-radius:8px;padding:6px 10px;margin-top:4px}
-.apx{grid-column:1/-1;display:grid;gap:8px;background:var(--zone);border-radius:12px;padding:12px}
-.apx textarea{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--bg);font-size:16px;color:var(--ink);width:100%}
-.retb{background:light-dark(#fde8ec,#3a1420);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none;white-space:pre-wrap}
-.lock{background:var(--zone);border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
-@media(max-width:600px){.wfb{grid-template-columns:1fr}}
-.lt2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
-.lt2 label{display:grid;gap:4px;font-weight:600;font-size:14px}.lt2 textarea{min-height:170px;font-size:15px}
-@media(max-width:600px){dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}}
-</style>
 
 <dialog id="dEd" aria-labelledby="edT">
   <div class="dh"><h2 id="edT">تسجيل نموذج جديد</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
@@ -346,27 +200,6 @@ pre.txt{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;max-heig
   <div class="df"><button class="btn" id="askY">موافق</button><button class="btn sec" id="askN">إلغاء</button></div>
 </dialog>
 
-<style>
-#fab{position:fixed;bottom:18px;inset-inline-end:18px;z-index:20;border:0;border-radius:99px;background:var(--co);color:#fff;display:none;align-items:center;gap:8px;padding:12px 18px 12px 16px;min-height:52px;font-weight:700;box-shadow:0 10px 28px rgb(18 64 224/.4)}
-#chat{position:fixed;bottom:18px;inset-inline-end:18px;z-index:21;width:min(420px,calc(100vw - 24px));height:min(640px,82dvh);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgb(0 0 0/.28);display:none;flex-direction:column;overflow:hidden}
-#chat.open{display:flex}
-.ch{background:#1240e0;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ch b{font-size:17px}.ch small{display:block;opacity:.85;font-size:12px}
-.ch .x{background:rgb(255 255 255/.18);color:#fff}
-#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:88%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
-.msg.user{align-self:flex-start;background:var(--co);color:#fff;border-end-start-radius:4px}
-.msg.ai{align-self:flex-end;background:var(--zone);border-end-end-radius:4px}
-.msg.sys{align-self:center;font-size:13px;color:var(--mut);background:none}
-.msg.wait{color:var(--mut)}
-.sug{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}
-.sug button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;min-height:36px}
-#cst{font-size:12px;color:var(--co);padding:0 14px;min-height:16px}
-.cf{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
-.cf textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);font-size:16px;height:46px}
-@media(max-width:600px){#chat{inset:auto 0 0 0;width:100vw;height:88dvh;border-radius:16px 16px 0 0}}
-#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90vw}
-</style>
 <button id="fab" aria-label="المساعد الذكي"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2z" fill="#fff"/><circle cx="19" cy="19" r="2.2" fill="#9fb6ff"/></svg>المساعد الذكي</button>
 <aside id="chat" aria-label="المساعد الذكي">
   <div class="ch"><div><b>المساعد الذكي</b><small>يبحث ويحلل ويعدّل في الأرشيف وسجل عدم المطابقة</small></div><div class="row"><button class="x" id="cNew" aria-label="محادثة جديدة" title="محادثة جديدة" style="font-size:15px;width:auto;padding:0 10px">جديد</button><button class="x" id="cX" aria-label="إغلاق">×</button></div></div>
@@ -448,7 +281,7 @@ function kpis(){
   const nc=tm.filter(r=>r.status==='غير مطابق').length,ln=liveNcs(),op=ln.filter(n=>n.status!=='مغلق').length,late=ln.filter(isLate).length;
   const pend=live.filter(r=>wfOf(r)==='بانتظار الاعتماد').length,ret=live.filter(r=>wfOf(r)==='مرتجع للتعديل').length;
   $('#kpis').innerHTML=[[live.length,'إجمالي الأرشيف','all'],[tm.length,'نماذج هذا الشهر','month'],[pend,'بانتظار الاعتماد','wf'],[ret,'مرتجعة للتعديل','ret'],[nc,'غير مطابق هذا الشهر','nc'],[op,'نقاط مفتوحة','open'],[late,'نقاط متأخرة','late']].map(([v,l,k])=>`<button class="kpi ${(k==='nc'||k==='late'||k==='ret')&&v?'nc':''}" data-k="${k}"><b>${v}</b><span>${l}</span></button>`).join('');
-  $('#bdNc').textContent=op||'';
+  document.querySelectorAll('[data-bd=nc]').forEach(e=>e.textContent=op||'');
 }
 function card(r){
   const f=(r.files||[])[0],n=STATUSES.indexOf(r.status),nn=ncOf(r.id).length;
@@ -483,8 +316,11 @@ function ask(t){return new Promise(res=>{$('#askT').textContent=t;const d=$('#dA
 
 /* ---------- routing ---------- */
 function go(v){if(location.hash.slice(1)!==v)location.hash=v;else route()}
-function route(){const h=location.hash.slice(1);view=['nc','analysis'].includes(h)?h:'archive';
-  ['archive','nc','analysis'].forEach(x=>{$('#v_'+x).classList.toggle('on',x===view);$('#t_'+x).classList.toggle('on',x===view);$('#t_'+x).setAttribute('aria-current',x===view?'page':'false')});renderAll()}
+function route(){const h=location.hash.slice(1);const vs=[...document.querySelectorAll('.view')].map(v=>v.id.slice(2));view=vs.includes(h)?h:'archive';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+view));
+  document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===view;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.body.dataset.view=view;$('#pgT').textContent=document.querySelector(`#sideNav [data-v="${view}"] .lb,#adminNav [data-v="${view}"] .lb`)?.textContent||'';
+  $('#um').hidden=true;renderAll();dispatchEvent(new CustomEvent('qa:view',{detail:view}))}
 addEventListener('hashchange',route);
 
 /* ---------- add / edit form ---------- */
@@ -925,6 +761,16 @@ use('db').then(d=>{db=d;if(!d){clearTimeout(tmo);['#state','#nState'].forEach(s=
 use('assets').then(a=>{assets=a;if(!a){['#bCam','#bFile'].forEach(s=>$(s).disabled=true);$('#upNote').textContent=window.platform?.uploadNote||'صلاحيتك اطلاع فقط، فمش هتقدر ترفع صور أو تسجل نماذج.'}});
 use('user').then(async u=>{user=u;if(!u)return;me=await u.id().catch(()=>null);canApprove=!!(await u.canEdit().catch(()=>false));const rl=await u.role().catch(()=>null);
   $('#role').textContent='صلاحيتك: '+({admin:'مدير البرنامج (اعتماد)',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'}[rl]||'مهندس فحص');ready()});
+(async()=>{while(!window.platform)await new Promise(r=>setTimeout(r,50));const m=await window.platform.me();if(!m)return;
+  const RL={admin:'مدير البرنامج',approver:'رئيس قسم (اعتماد)',inspector:'مهندس فحص',viewer:'اطلاع فقط'};const nm=(m.name||m.email||'').trim();
+  $('#bMe').textContent=nm[0]||'؟';$('#bMe').title=nm;
+  $('#um').innerHTML=`<header><b>${esc(nm)}</b><span class="mono">${esc(m.email===nm?'':m.email)}</span><span style="display:block">${esc(RL[m.role]||'')}</span></header><button id="umSet" type="button">القوائم والاختيارات</button>${window.platform.signOut?'<button class="out" id="umOut" type="button">تسجيل خروج</button>':''}`;
+  $('#umSet').onclick=()=>{$('#um').hidden=true;$('#bSet').click()};
+  if($('#umOut'))$('#umOut').onclick=()=>window.platform.signOut();
+  $('#bMe').onclick=e=>{e.stopPropagation();const open=$('#um').hidden;$('#um').hidden=!open;$('#bMe').setAttribute('aria-expanded',String(open))};
+  document.addEventListener('click',e=>{if(!e.target.closest('#um,#bMe')){$('#um').hidden=true;$('#bMe').setAttribute('aria-expanded','false')}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#um').hidden=true});
+})();
 use('sample').then(async s=>{sample=s;if(s){lim=await s.limits().catch(()=>null);$('#fab').style.display='flex'}else{$('#bAiRead').style.display='none';$('#aAi').style.display='none'}});
 use('downloads').then(d=>dl=d);
 }
